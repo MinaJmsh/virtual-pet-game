@@ -61,7 +61,7 @@ export function DecorateSheet({
 
   return (
     <BottomSheet
-      tabs={[{ key: "decorate", icon: "🛋️" }]}
+      tabs={[{ key: "decorate", icon: "fa:couch" }]}
       activeTab="decorate"
       onTabChange={() => {}}
       collapsed={false}

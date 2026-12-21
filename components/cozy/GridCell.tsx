@@ -1,6 +1,6 @@
 import { colors, radii, spacing } from "@/theme/tokens";
 import { useGridCellSize } from "@/utils/UseGridCellSize";
-import React from "react";
+import React, { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { CozyText } from "./CozyText";
 import { IconSource, Illustration } from "./Illustration";
@@ -10,7 +10,7 @@ import { SketchBorder } from "./SketchBorder";
 interface Props {
   icon: IconSource;
   name: string;
-  caption?: string; // e.g. price
+  caption?: ReactNode; // e.g. a <PriceTag />, or plain text like "Owned"
   statusLabel?: string; // e.g. "In Use" (replaces the name)
   selected?: boolean;
   onPress: () => void;
@@ -51,9 +51,13 @@ export function GridCell({
         {statusLabel ?? name}
       </CozyText>
       {caption ? (
-        <CozyText variant="caption" color="textSecondary">
-          {caption}
-        </CozyText>
+        typeof caption === "string" ? (
+          <CozyText variant="caption" color="textSecondary">
+            {caption}
+          </CozyText>
+        ) : (
+          caption
+        )
       ) : null}
       {selected ? <SketchBorder radius={radii.cell} /> : null}
     </PressableScale>

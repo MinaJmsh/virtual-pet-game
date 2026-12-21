@@ -27,7 +27,11 @@ export function ActionButton({ icon, label, onPress, disabled, fill }: Props) {
       pressedStyle={styles.pressed}
     >
       <View style={{ opacity: disabled ? 0.45 : 1 }}>
-        <Illustration icon={icon} size={28} />
+        <Illustration
+          icon={icon}
+          size={28}
+          color={disabled ? colors.disabledText : colors.outline}
+        />
       </View>
       <CozyText
         variant="caption"

@@ -26,6 +26,12 @@ interface Props {
   items: PlacedItem[];
   editable: boolean; // decorate mode: items can be selected, dragged and removed
   dark?: boolean; // lights off
+  /**
+   * Splits the room at the cat's floor line (y in room coordinates): "back" draws the wall pieces and
+   * the floor pieces standing at or above the line, "front" the floor pieces standing below it.
+   * Omit to draw everything (decorate mode, where the cat is hidden).
+   */
+  depth?: { line: number; part: "back" | "front" };
   onMove: (id: string, col: number, row: number) => void;
   onRemove: (id: string) => void;
 }
@@ -36,6 +42,7 @@ export function FurnitureLayer({
   items,
   editable,
   dark,
+  depth,
   onMove,
   onRemove,
 }: Props) {
@@ -49,7 +56,16 @@ export function FurnitureLayer({
       const spot = clampSpot(grid, x.def, x.p.col, x.p.row);
       return { ...x, spot, base: spot.row + spanOf(x.def).ch };
     })
+    .filter((x) => {
+      if (!depth) return true;
+      const inFront =
+        !x.def.wall && grid.top + x.base * grid.cell > depth.line;
+      return inFront === (depth.part === "front");
+    })
     .sort((a, b) => Number(b.def.wall) - Number(a.def.wall) || a.base - b.base);
+
+  // A see-through front piece would show the cat through it, so in the dark it is tinted instead.
+  const front = depth?.part === "front";
 
   const sel = editable ? list.find((x) => x.p.id === selectedId) : undefined;
   const selBox: Box | null = sel
@@ -62,7 +78,7 @@ export function FurnitureLayer({
   return (
     <View
       pointerEvents={editable ? "box-none" : "none"}
-      style={[StyleSheet.absoluteFill, dark && { opacity: 0.65 }]}
+      style={[StyleSheet.absoluteFill, dark && !front && { opacity: 0.65 }]}
     >
       {/* Tap on empty space to deselect. */}
       {showDelete ? (
@@ -94,6 +110,7 @@ export function FurnitureLayer({
           id={p.id}
           spot={spot}
           editable={editable}
+          shade={!!dark && front}
           onMove={onMove}
           onPreview={setPreview}
           onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
@@ -129,6 +146,7 @@ interface ItemProps {
   id: string;
   spot: { col: number; row: number };
   editable: boolean;
+  shade: boolean; // darken without becoming see-through
   onMove: (id: string, col: number, row: number) => void;
   onPreview: (b: Box | null) => void;
   onSelect: (id: string) => void;
@@ -140,6 +158,7 @@ function FurnitureItem({
   id,
   spot,
   editable,
+  shade,
   onMove,
   onPreview,
   onSelect,
@@ -239,6 +258,19 @@ function FurnitureItem({
         resizeMode="contain"
         style={{ width: def.wc * grid.cell, height: def.hc * grid.cell }}
       />
+      {shade ? (
+        <Image
+          source={def.icon}
+          resizeMode="contain"
+          style={{
+            position: "absolute",
+            bottom: 0,
+            width: def.wc * grid.cell,
+            height: def.hc * grid.cell,
+            tintColor: "rgba(80,60,100,0.35)",
+          }}
+        />
+      ) : null}
     </Animated.View>
   );
 }

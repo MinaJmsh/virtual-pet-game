@@ -10,7 +10,6 @@ import React, {
 import { AppState } from "react-native";
 import * as actions from "./careActions";
 import { TICK_MS } from "./config";
-import { claimFishing } from "./fishing";
 import { applyElapsed } from "./needs";
 import { loadGame, saveGame } from "./storage";
 import { ActionResult, EquipSlot, GameState, RoomId } from "./types";
@@ -27,7 +26,6 @@ interface GameApi {
   toggleEquip: (itemId: string) => ActionResult;
   unequip: (slot: EquipSlot) => ActionResult;
   togglePlace: (itemId: string, room: RoomId) => ActionResult;
-  claimFishing: (score: number, caught: number) => ActionResult;
   claimReward: (coins: number, fish?: number) => ActionResult;
   selectRoom: (room: RoomId) => void;
   placeFurniture: (
@@ -102,8 +100,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         run((s) => actions.placeFurniture(s, id, room, col, row)),
       removeFurniture: (id, room) =>
         run((s) => actions.removeFurniture(s, id, room)),
-      claimFishing: (score, caught) =>
-        run((s) => claimFishing(s, score, caught)),
       claimReward: (coins, fish) =>
         run((s) => actions.claimReward(s, coins, fish)),
       selectRoom: (room) =>

@@ -1,12 +1,12 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { CozyText } from '@/components/cozy/CozyText';
-import { Draggable } from '@/components/cozy/Draggable';
-import { Illustration } from '@/components/cozy/Illustration';
-import { ProgressBar } from '@/components/cozy/ProgressBar';
-import { ShelfBar } from '@/components/cozy/ShelfBar';
-import { BATH_STEPS } from '@/data/bathSteps';
-import { spacing } from '@/theme/tokens';
+import { CozyText } from "@/components/cozy/CozyText";
+import { Draggable } from "@/components/cozy/Draggable";
+import { Illustration } from "@/components/cozy/Illustration";
+import { ProgressBar } from "@/components/cozy/ProgressBar";
+import { ShelfBar } from "@/components/cozy/ShelfBar";
+import { BATH_STEPS } from "@/data/bathSteps";
+import { spacing } from "@/theme/tokens";
+import React from "react";
+import { StyleSheet, View } from "react-native";
 
 interface Props {
   stepIndex: number;
@@ -16,7 +16,7 @@ interface Props {
   onRelease: (key: string, x: number, y: number) => void;
 }
 
-/** Shampoo, shower and towel. Drag each onto the cat and rub, in order. */
+/** Shampoo, shower and dryer. Drag each onto the cat and rub, in order. */
 export function BathShelf({ stepIndex, progress, onDragStart, onMove, onRelease }: Props) {
   const step = BATH_STEPS[stepIndex];
   return (
@@ -29,7 +29,7 @@ export function BathShelf({ stepIndex, progress, onDragStart, onMove, onRelease 
           onRelease={(x, y) => onRelease(s.key, x, y)}
         >
           <View style={[styles.tool, i !== stepIndex && styles.dim]}>
-            <Illustration icon={i < stepIndex ? '✅' : s.tool} size={44} />
+            <Illustration icon={i < stepIndex ? "fa:circle-check@leaf" : s.tool} size={44} />
             <CozyText variant="caption">{s.title}</CozyText>
           </View>
         </Draggable>
@@ -40,7 +40,7 @@ export function BathShelf({ stepIndex, progress, onDragStart, onMove, onRelease 
 }
 
 const styles = StyleSheet.create({
-  tool: { alignItems: 'center', gap: 2, paddingHorizontal: spacing.xs },
+  tool: { alignItems: "center", gap: 2, paddingHorizontal: spacing.xs },
   dim: { opacity: 0.5 },
   bar: { flex: 1 },
 });

@@ -1,14 +1,12 @@
-import { CatState } from './types';
+import { CatPose } from "@/data/catSprites";
+import { CatState } from "./types";
 
-// Placeholder expressions (emoji). Replace with your Krita expression sprites later.
-export type CatFace = '😴' | '😿' | '😾' | '😻' | '😺';
+// Hunger at or below this shows the hungry picture.
+export const HUNGRY_BELOW = 35;
 
-export function getCatFace(cat: CatState): CatFace {
-  if (cat.sleepingUntil !== null) return '😴';
-  const { hunger, energy, hygiene, happiness } = cat.needs;
-  const lowest = Math.min(hunger, energy, hygiene, happiness);
-  if (lowest <= 20) return '😿';
-  if (lowest <= 40) return '😾';
-  if (happiness >= 70) return '😻';
-  return '😺';
+/** The picture the cat shows when nothing special is happening. (Petting and washing add short "puppy eyes" / "happy" moments on top.) */
+export function getBasePose(cat: CatState): CatPose {
+  if (cat.sleepingUntil !== null) return "sleep";
+  if (cat.needs.hunger <= HUNGRY_BELOW) return "hungry";
+  return "idle";
 }

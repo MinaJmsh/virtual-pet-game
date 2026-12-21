@@ -1,6 +1,7 @@
 import { RoomId } from "@/game/types";
 
-// lamp: toggles sleep (bedroom). games: opens the mini games menu (playroom).
+// Kept so RoomBackground still compiles: no room has a tappable object any more.
+// Games and sleeping now live on the bottom bar of the playroom and the bedroom.
 export type RoomAction = "lamp" | "games";
 // Rooms where furniture is placed freely on a grid.
 export const FREE_PLACEMENT_ROOMS: RoomId[] = [
@@ -9,11 +10,11 @@ export const FREE_PLACEMENT_ROOMS: RoomId[] = [
   "bathroom",
   "playroom",
 ];
-export const MAX_FURNITURE = 100;
+export const MAX_FURNITURE = 10;
 
 export interface RoomObject {
   id: string;
-  icon: string;
+  icon: string; // icon (see components/cozy/Illustration.tsx)
   altIcon?: string; // shown when the room is dark
   label?: string; // accessibility
   x: number; // % of room width
@@ -41,39 +42,12 @@ export const MAX_PLACED = PLACE_SLOTS.length;
 export const ROOMS: Record<RoomId, { name: string; objects: RoomObject[] }> = {
   kitchen: {
     name: "Kitchen",
-    objects: [{ id: "bowl", icon: "🥣", x: 68, y: 72, size: 46 }],
+    objects: [],
   },
-  playroom: {
-    name: "Playroom",
-    objects: [
-      {
-        id: "arcade",
-        icon: "🎮",
-        label: "Mini games",
-        x: 66,
-        y: 62,
-        size: 72,
-        action: "games",
-      },
-    ],
-  },
+  playroom: { name: "Playroom", objects: [] },
   bathroom: {
     name: "Bathroom",
     objects: [],
   },
-  bedroom: {
-    name: "Bedroom",
-    objects: [
-      {
-        id: "lamp",
-        icon: "💡",
-        altIcon: "🌙",
-        label: "Lamp",
-        x: 76,
-        y: 14,
-        size: 52,
-        action: "lamp",
-      },
-    ],
-  },
+  bedroom: { name: "Bedroom", objects: [] },
 };

@@ -3,17 +3,17 @@ import { CozyText } from "@/components/cozy/CozyText";
 import { IconSource, Illustration } from "@/components/cozy/Illustration";
 import { SketchLine } from "@/components/cozy/SketchBorder";
 import { colors, spacing } from "@/theme/tokens";
-import React from "react";
+import React, { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-// ...
+
 export interface ShopDetail {
   name: string;
-  icon: IconSource; // was string
+  icon: IconSource;
   description: string;
 }
 
 export interface ShopAction {
-  icon: string;
+  icon: IconSource;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -21,7 +21,7 @@ export interface ShopAction {
 
 interface Props {
   item: ShopDetail | null;
-  subtitle: string; // price / owned info
+  subtitle: ReactNode; // price / owned info: text, or a <PriceTag />
   action: ShopAction | null;
 }
 
@@ -40,7 +40,11 @@ export function ShopActionBar({ item, subtitle, action }: Props) {
             <CozyText variant="label" color="textSecondary" numberOfLines={2}>
               {item.description}
             </CozyText>
-            <CozyText variant="caption">{subtitle}</CozyText>
+            {typeof subtitle === "string" ? (
+              <CozyText variant="caption">{subtitle}</CozyText>
+            ) : (
+              subtitle
+            )}
           </View>
           {action ? (
             <ActionButton

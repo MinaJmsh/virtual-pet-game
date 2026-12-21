@@ -1,36 +1,40 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ActionButton } from '@/components/cozy/ActionButton';
-import { BackButton } from '@/components/cozy/BackButton';
-import { CozyList } from '@/components/cozy/CozyList';
-import { CozyText } from '@/components/cozy/CozyText';
-import { CurrencyPill } from '@/components/cozy/CurrencyPill';
-import { FolderTabRow } from '@/components/cozy/FolderTabRow';
-import { GinghamHeader } from '@/components/cozy/GinghamHeader';
-import { Illustration } from '@/components/cozy/Illustration';
-import { RowCard } from '@/components/cozy/RowCard';
-import { useGame } from '@/game/GameContext';
-import { colors, spacing } from '@/theme/tokens';
+import { ActionButton } from "@/components/cozy/ActionButton";
+import { BackButton } from "@/components/cozy/BackButton";
+import { CozyList } from "@/components/cozy/CozyList";
+import { CozyText } from "@/components/cozy/CozyText";
+import { CurrencyPill } from "@/components/cozy/CurrencyPill";
+import { FolderTabRow } from "@/components/cozy/FolderTabRow";
+import { GinghamHeader } from "@/components/cozy/GinghamHeader";
+import { Illustration } from "@/components/cozy/Illustration";
+import { RowCard } from "@/components/cozy/RowCard";
+import { Stars } from "@/components/minigames/GameShell";
+import { GAMES } from "@/game/minigames/catalog";
+import { loadRecords, recordKey, Records } from "@/game/minigames/records";
+import { useGame } from "@/game/GameContext";
+import { colors, spacing } from "@/theme/tokens";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 
-const GAMES = [
-  { id: 'fishing', name: 'Fishing', icon: '🎣', route: '/fishing', info: 'Catch fish: earns coins and fish!' },
-  { id: 'bubbles', name: 'Bubble Pop', icon: '🫧', route: '/bubbles', info: 'Pop bubbles: earns coins.' },
-  { id: 'memory', name: 'Memory Match', icon: '🃏', route: '/memory', info: 'Find the pairs: earns coins.' },
-] as const;
-
-/** Mini games menu, opened from the 🎮 in the playroom. */
+/** Mini games menu, opened from the bar at the bottom of the playroom. */
 export default function GamesScreen() {
   const router = useRouter();
   const { state } = useGame();
+  const [records, setRecords] = useState<Records>({});
+  useFocusEffect(
+    useCallback(() => {
+      loadRecords().then(setRecords);
+    }, []),
+  );
   return (
     <View style={styles.screen}>
       <GinghamHeader withTab>
         <BackButton />
-        <CurrencyPill icon="🪙" value={state.coins} />
-        <CurrencyPill icon="🐟" value={state.ingredients.fish ?? 0} />
+        <CurrencyPill icon={COIN_ICON} value={state.coins} />
+        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
       </GinghamHeader>
-      <FolderTabRow tabs={[{ key: 'games', icon: '🎮' }]} activeKey="games" onChange={() => {}} overlap />
+      <FolderTabRow tabs={[{ key: "games", icon: "fa:gamepad" }]} activeKey="games" onChange={() => {}} overlap />
       <CozyList
         data={GAMES}
         keyExtractor={(g) => g.id}
@@ -40,9 +44,10 @@ export default function GamesScreen() {
             <Illustration icon={item.icon} size={48} />
             <View style={styles.middle}>
               <CozyText variant="title">{item.name}</CozyText>
-              <CozyText variant="label" color="textSecondary">{item.info}</CozyText>
+              <CozyText variant="label" color="textSecondary">{item.blurb}</CozyText>
+              <Stars count={Math.max(...([0, 1, 2] as const).map((l) => records[recordKey(item.id, l)]?.stars ?? 0))} />
             </View>
-            <ActionButton icon="🎮" label="Play" onPress={() => router.push(item.route)} />
+            <ActionButton icon="fa:play" label="Play" onPress={() => router.push(`/${item.id}`)} />
           </RowCard>
         )}
       />

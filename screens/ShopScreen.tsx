@@ -6,6 +6,7 @@ import { FolderTab, FolderTabRow } from "@/components/cozy/FolderTabRow";
 import { GinghamHeader } from "@/components/cozy/GinghamHeader";
 import { GridCell } from "@/components/cozy/GridCell";
 import { IconSource } from "@/components/cozy/Illustration";
+import { PriceTag } from "@/components/cozy/PriceTag";
 import { Toast } from "@/components/cozy/Toast";
 import { ShopAction, ShopActionBar } from "@/components/game/ShopActionBar";
 import { SHOP_ITEMS } from "@/data/items";
@@ -18,13 +19,14 @@ import { padToColumns } from "@/utils/padToColumns";
 import { useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 
 type MainTab = "wear" | "decor" | "food";
 
 const TABS: FolderTab[] = [
-  { key: "wear", icon: "👗" },
-  { key: "decor", icon: "🛋️" },
-  { key: "food", icon: "🥕" },
+  { key: "wear", icon: "fa:shirt" },
+  { key: "decor", icon: "fa:couch" },
+  { key: "food", icon: "fa:carrot" },
 ];
 
 const WEAR_CATS: { key: EquipSlot; icon: FaIconName; label: string }[] = [
@@ -92,22 +94,24 @@ export default function ShopScreen() {
   const have = (id: string) => state.ingredients[id] ?? 0;
 
   // What the bottom bar offers for the selected entry.
-  let subtitle = "";
+  let subtitle: React.ReactNode = "";
   let action: ShopAction | null = null;
   if (selected) {
     const canAfford = state.coins >= selected.price;
     if (tab === "food") {
-      subtitle = `🪙 ${selected.price} · You have ${have(selected.id)}`;
+      subtitle = (
+        <PriceTag price={selected.price} extra={`You have ${have(selected.id)}`} />
+      );
       action = {
-        icon: "🛍️",
+        icon: "fa:bag-shopping",
         label: "Buy",
         disabled: !canAfford,
         onPress: () => show(game.buyIngredient(selected.id).message),
       };
     } else if (!state.ownedItems.includes(selected.id)) {
-      subtitle = `🪙 ${selected.price}`;
+      subtitle = <PriceTag price={selected.price} />;
       action = {
-        icon: "🛍️",
+        icon: "fa:bag-shopping",
         label: "Buy",
         disabled: !canAfford,
         onPress: () => show(game.buy(selected.id).message),
@@ -116,14 +120,14 @@ export default function ShopScreen() {
       const worn = isEquipped(selected.id);
       subtitle = "Owned";
       action = {
-        icon: worn ? "❌" : "✅",
+        icon: worn ? "fa:xmark" : "fa:circle-check",
         label: worn ? "Remove" : "Use",
         onPress: () => show(game.toggleEquip(selected.id).message),
       };
     } else {
       subtitle = "Owned · place it with Decorate";
       action = {
-        icon: "🏠",
+        icon: "fa:house",
         label: "Owned",
         disabled: true,
         onPress: () => {},
@@ -160,8 +164,8 @@ export default function ShopScreen() {
     <View style={styles.screen}>
       <GinghamHeader withTab>
         <BackButton />
-        <CurrencyPill icon="🪙" value={state.coins} />
-        <CurrencyPill icon="🐟" value={state.ingredients.fish ?? 0} />
+        <CurrencyPill icon={COIN_ICON} value={state.coins} />
+        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
       </GinghamHeader>
       <FolderTabRow
         tabs={TABS}
@@ -203,11 +207,13 @@ export default function ShopScreen() {
         renderItem={({ item }) => {
           if (!item) return <View style={{ flex: 1 }} />;
           const caption =
-            tab === "food"
-              ? `🪙 ${item.price} · x${have(item.id)}`
-              : state.ownedItems.includes(item.id)
-                ? "Owned"
-                : `🪙 ${item.price}`;
+            tab === "food" ? (
+              <PriceTag price={item.price} extra={`x${have(item.id)}`} />
+            ) : state.ownedItems.includes(item.id) ? (
+              "Owned"
+            ) : (
+              <PriceTag price={item.price} />
+            );
           return (
             <GridCell
               icon={item.icon}

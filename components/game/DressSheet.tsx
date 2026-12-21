@@ -46,7 +46,7 @@ export function DressSheet({ bodyHeight, onClose, onToast }: Props) {
 
   return (
     <BottomSheet
-      tabs={[{ key: "clothes", icon: "👗" }]}
+      tabs={[{ key: "clothes", icon: "fa:shirt" }]}
       activeTab="clothes"
       onTabChange={() => {}}
       collapsed={false}
@@ -96,7 +96,7 @@ export function DressSheet({ bodyHeight, onClose, onToast }: Props) {
           if (item === "none") {
             return (
               <GridCell
-                icon="🚫"
+                icon="fa:ban@outlineSoft"
                 name="None"
                 selected={!worn}
                 onPress={() => onToast(game.unequip(slot).message)}

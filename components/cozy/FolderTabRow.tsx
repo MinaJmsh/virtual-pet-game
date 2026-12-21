@@ -46,7 +46,12 @@ export function FolderTabRow({ tabs, activeKey, onChange, overlap }: Props) {
               i > 0 && { marginLeft: TAB_GAP },
             ]}
           >
-            <Illustration icon={tab.icon} size={26} />
+            {/* coral icon on the cream active tab, cream icon on the coral inactive tabs */}
+            <Illustration
+              icon={tab.icon}
+              size={26}
+              color={active ? colors.coral : colors.creamWhite}
+            />
             <SketchBorder radius={radii.tab} sides="tab" />
             {tab.badge ? <NotificationDot /> : null}
           </PressableScale>

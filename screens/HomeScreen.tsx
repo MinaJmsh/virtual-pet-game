@@ -10,23 +10,21 @@ import { Toast } from "@/components/cozy/Toast";
 import { ActionBar } from "@/components/game/ActionBar";
 import { BathShelf } from "@/components/game/BathShelf";
 import { BubbleCloud } from "@/components/game/BubbleCloud";
-import { CatDisplay } from "@/components/game/CatDisplay";
+import { CatDisplay, CatReaction } from "@/components/game/CatDisplay";
 import { DecorateSheet } from "@/components/game/DecorateSheet";
 import { DressSheet } from "@/components/game/DressSheet";
 import { FurnitureLayer } from "@/components/game/FurnitureLayer";
+import { GamesShelf } from "@/components/game/GamesShelf";
 import { MealShelf } from "@/components/game/MealShelf";
 import { NeedsPanel } from "@/components/game/NeedsPanel";
 import { RoomBackground } from "@/components/game/RoomBackground";
+import { SleepShelf } from "@/components/game/SleepShelf";
 import { BATH_STEPS } from "@/data/bathSteps";
+import { CAT_CANVAS, CAT_GROUND_Y } from "@/data/catSprites";
 import { FURNITURE_BY_ID } from "@/data/furniture";
 import { ShopItem } from "@/data/items";
 import { RECIPES } from "@/data/recipes";
-import {
-  FREE_PLACEMENT_ROOMS,
-  ROOM_ORDER,
-  RoomAction,
-  ROOMS,
-} from "@/data/rooms";
+import { FREE_PLACEMENT_ROOMS, ROOM_ORDER, ROOMS } from "@/data/rooms";
 import { BATH_STEP_GOAL, BATH_TAP_VALUE } from "@/game/config";
 import { useGame } from "@/game/GameContext";
 import { ActionResult, RoomId } from "@/game/types";
@@ -42,8 +40,11 @@ import { useRouter } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
+import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 
 const HIT_PAD = 24; // forgiving drop area around the cat
+const CAT_W = 230; // on-screen width of the cat picture (try 200 for smaller, 260 for bigger)
+const CAT_TOP = 0.34; // where the cat picture starts, as a share of the room height
 type Rect = { x: number; y: number; w: number; h: number };
 type Mode = "none" | "decorate" | "dress";
 
@@ -57,6 +58,12 @@ export default function HomeScreen() {
   const [mode, setMode] = useState<Mode>("none");
   const sheetOpen = mode !== "none";
   const asleep = state.cat.sleepingUntil !== null;
+
+  // Short cat moments: "puppy" eyes after petting, "happy" after a finished wash.
+  const [reaction, setReaction] = useState<CatReaction>(null);
+  const bump = (kind: "puppy" | "happy") =>
+    setReaction({ kind, id: Date.now() });
+
   // The meal being dragged from the shelf: drawn as a floating copy that follows the finger.
   const [drag, setDrag] = useState<{
     icon: IconSource;
@@ -70,7 +77,7 @@ export default function HomeScreen() {
       rootPos.current = { x, y };
     });
 
-  // --- free placement (bedroom and kitchen): furniture sits on a grid ---
+  // --- free placement: furniture sits on a grid ---
   const [roomSize, setRoomSize] = useState({ w: 0, h: 0 });
   const grid = useMemo(
     () => makeGrid(roomSize.w, roomSize.h),
@@ -78,6 +85,8 @@ export default function HomeScreen() {
   );
   const freeRoom = FREE_PLACEMENT_ROOMS.includes(room);
   const layout = state.layout?.[room] ?? [];
+  // The floor line under the cat: furniture standing lower than this is nearer to the viewer.
+  const catLine = roomSize.h * CAT_TOP + CAT_GROUND_Y * (CAT_W / CAT_CANVAS.w);
 
   const onFurniturePick = (item: ShopItem) => {
     if (layout.some((p) => p.id === item.id)) {
@@ -127,17 +136,13 @@ export default function HomeScreen() {
     const i = ROOM_ORDER.indexOf(room);
     goToRoom(ROOM_ORDER[(i + step + ROOM_ORDER.length) % ROOM_ORDER.length]);
   };
-  const onObjectPress = (action: RoomAction) => {
-    if (action === "lamp") report(game.toggleSleep());
-    else router.push("/games");
-  };
 
   // --- kitchen: drag a cooked meal onto the cat ---
   const onMealStart = (recipeId: string, x: number, y: number) => {
     measureCat();
     measureRoot();
     setDrag({
-      icon: RECIPES.find((r) => r.id === recipeId)?.icon ?? "🍽️",
+      icon: RECIPES.find((r) => r.id === recipeId)?.icon ?? "fa:utensils",
       x,
       y,
     });
@@ -149,7 +154,7 @@ export default function HomeScreen() {
     if (overCat(x, y)) report(game.feedMeal(recipeId));
   };
 
-  // --- bathroom: drag shampoo / shower / towel onto the cat and rub ---
+  // --- bathroom: drag shampoo / shower / dryer onto the cat and rub ---
   const [bath, setBath] = useState({ step: 0, progress: 0 });
   const bathRef = useRef(bath);
   const lastPoint = useRef<{ x: number; y: number } | null>(null);
@@ -165,7 +170,9 @@ export default function HomeScreen() {
         next = { step: cur.step + 1, progress: 0 };
       else {
         next = { step: 0, progress: 0 };
-        report(game.bathe());
+        const r = game.bathe();
+        report(r);
+        if (r.ok) bump("happy");
       }
     }
     bathRef.current = next;
@@ -174,7 +181,7 @@ export default function HomeScreen() {
   const onBathStart = () => {
     measureCat();
     lastPoint.current = null;
-    if (asleep) show("Shh… your cat is sleeping 💤");
+    if (asleep) show("Shh... your cat is sleeping");
   };
   const onBathMove = (key: string, x: number, y: number) => {
     const last = lastPoint.current;
@@ -216,11 +223,11 @@ export default function HomeScreen() {
     >
       <GinghamHeader>
         <CurrencyPill
-          icon="🪙"
+          icon={COIN_ICON}
           value={state.coins}
           onPress={() => router.push("/shop")}
         />
-        <CurrencyPill icon="🐟" value={state.ingredients.fish ?? 0} />
+        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
       </GinghamHeader>
       <View
         style={styles.room}
@@ -235,7 +242,7 @@ export default function HomeScreen() {
           room={room}
           dark={asleep && room === "bedroom"}
           placed={freeRoom ? undefined : state.placed[room]}
-          onObjectPress={onObjectPress}
+          onObjectPress={() => {}}
         />
         {freeRoom && grid ? (
           <FurnitureLayer
@@ -244,6 +251,9 @@ export default function HomeScreen() {
             items={layout}
             editable={mode === "decorate"}
             dark={asleep && room === "bedroom"}
+            depth={
+              mode !== "decorate" ? { line: catLine, part: "back" } : undefined
+            }
             onMove={onFurnitureMove}
             onRemove={(id) => show(game.removeFurniture(id, room).message)}
           />
@@ -260,12 +270,37 @@ export default function HomeScreen() {
               onLayout={measureCat}
               style={styles.catBox}
             >
-              <CatDisplay state={state} onPress={() => report(game.pet())} />
+              <CatDisplay
+                state={state}
+                reaction={reaction}
+                width={CAT_W}
+                onPress={() => {
+                  if (!asleep) bump("puppy");
+                  report(game.pet());
+                }}
+              />
               {showCloud ? (
-                <BubbleCloud emoji={step.cloud} count={cloudCount} />
+                <BubbleCloud
+                  kind={step.cloud}
+                  count={cloudCount}
+                  width={CAT_W}
+                />
               ) : null}
             </View>
           </View>
+        ) : null}
+        {/* Drawn after the cat, so these pieces stand in front of it and its rug. */}
+        {freeRoom && grid && mode !== "decorate" ? (
+          <FurnitureLayer
+            key={`${room}-front`}
+            grid={grid}
+            items={layout}
+            editable={false}
+            dark={asleep && room === "bedroom"}
+            depth={{ line: catLine, part: "front" }}
+            onMove={onFurnitureMove}
+            onRemove={() => {}}
+          />
         ) : null}
         {/* In decorate mode the room pills switch rooms, so the arrows are hidden and can't block dragging at the edges. */}
         {mode !== "decorate" ? (
@@ -290,6 +325,11 @@ export default function HomeScreen() {
             />
           </View>
         ) : null}
+        {!sheetOpen && room === "playroom" ? (
+          <View style={styles.shelfSlot} pointerEvents="box-none">
+            <GamesShelf onPlay={() => router.push("/games")} />
+          </View>
+        ) : null}
         {!sheetOpen && room === "bathroom" ? (
           <View style={styles.shelfSlot} pointerEvents="box-none">
             <BathShelf
@@ -298,6 +338,14 @@ export default function HomeScreen() {
               onDragStart={onBathStart}
               onMove={onBathMove}
               onRelease={onBathRelease}
+            />
+          </View>
+        ) : null}
+        {!sheetOpen && room === "bedroom" ? (
+          <View style={styles.shelfSlot} pointerEvents="box-none">
+            <SleepShelf
+              asleep={asleep}
+              onToggle={() => report(game.toggleSleep())}
             />
           </View>
         ) : null}
@@ -374,10 +422,10 @@ const styles = StyleSheet.create({
   },
   catArea: {
     ...StyleSheet.absoluteFillObject,
-    top: "36%",
+    top: `${CAT_TOP * 100}%`,
     alignItems: "center",
   },
-  catBox: { width: 220, height: 190 },
+  catBox: { width: CAT_W, height: CAT_W * 0.75 },
   arrow: { position: "absolute", top: "52%" },
   panel: {
     gap: spacing.lg,

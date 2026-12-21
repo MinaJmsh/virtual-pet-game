@@ -1,14 +1,29 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { colors, outlineWidth, radii } from '@/theme/tokens';
-import { CozyText } from './CozyText';
-import { PressableScale } from './PressableScale';
-import { SketchBorder } from './SketchBorder';
+import { colors, radii } from "@/theme/tokens";
+import { FontAwesome6 } from "@expo/vector-icons";
+import React from "react";
+import { StyleSheet } from "react-native";
+import { PressableScale } from "./PressableScale";
+import { SketchBorder } from "./SketchBorder";
 
-export function CollapseButton({ collapsed, onPress }: { collapsed: boolean; onPress: () => void }) {
+export function CollapseButton({
+  collapsed,
+  onPress,
+}: {
+  collapsed: boolean;
+  onPress: () => void;
+}) {
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" accessibilityLabel={collapsed ? 'Show panel' : 'Hide panel'} style={styles.button}>
-      <CozyText variant="title" color="accentRed" style={styles.chevron}>{collapsed ? '⌃' : '⌄'}</CozyText>
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={collapsed ? "Show panel" : "Hide panel"}
+      style={styles.button}
+    >
+      <FontAwesome6
+        name={collapsed ? "chevron-up" : "chevron-down"}
+        size={12}
+        color={colors.accentRed}
+      />
       <SketchBorder radius={radii.small} />
     </PressableScale>
   );
@@ -20,8 +35,7 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: radii.small,
     backgroundColor: colors.creamWhite,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
-  chevron: { fontSize: 20, lineHeight: 22 },
 });

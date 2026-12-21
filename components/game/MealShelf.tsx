@@ -61,7 +61,7 @@ export function MealShelf({
               <CozyText
                 variant="caption"
                 numberOfLines={1}
-                adjustsFontSizeToFit
+                // adjustsFontSizeToFit
                 minimumFontScale={0.7}
               >
                 {r.name}
