@@ -20,7 +20,7 @@ export function CurrencyPill({ icon, value, onPress, compact }: Props) {
         <SketchBorder radius={radii.pill} />
       </View>
       <View style={styles.icon}>
-        <Illustration icon={icon} size={ICON_SIZE} />
+        <Illustration icon={icon} size={ICON_SIZE} solid />
       </View>
     </PressableScale>
   );

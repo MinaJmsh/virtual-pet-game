@@ -23,11 +23,13 @@ export function useLoop(step: (dt: number) => void, active = true) {
   }, [active]);
 }
 
-/** Swipe detection: fires once per swipe, as soon as the finger has travelled far enough. */
-export function useSwipe(onSwipe: (dir: Dir) => void) {
+/** Swipe detection. Default: one swipe per touch. `continuous`: keeps firing as the finger changes direction without lifting. */
+export function useSwipe(onSwipe: (dir: Dir) => void, opts?: { continuous?: boolean }) {
   const cb = useRef(onSwipe);
   cb.current = onSwipe;
+  const cont = useRef(!!opts?.continuous);
   const done = useRef(false);
+  const base = useRef({ x: 0, y: 0 });
   return useMemo(
     () =>
       PanResponder.create({
@@ -35,15 +37,15 @@ export function useSwipe(onSwipe: (dir: Dir) => void) {
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           done.current = false;
+          base.current = { x: 0, y: 0 };
         },
         onPanResponderMove: (_, g) => {
-          if (done.current || Math.max(Math.abs(g.dx), Math.abs(g.dy)) < 22) return;
-          done.current = true;
-          cb.current(
-            Math.abs(g.dx) > Math.abs(g.dy)
-              ? g.dx > 0 ? "right" : "left"
-              : g.dy > 0 ? "down" : "up",
-          );
+          const dx = g.dx - base.current.x;
+          const dy = g.dy - base.current.y;
+          if (done.current || Math.max(Math.abs(dx), Math.abs(dy)) < (cont.current ? 14 : 22)) return;
+          if (cont.current) base.current = { x: g.dx, y: g.dy };
+          else done.current = true;
+          cb.current(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
         },
       }).panHandlers,
     [],

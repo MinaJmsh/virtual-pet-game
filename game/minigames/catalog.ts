@@ -17,39 +17,67 @@ export interface GameInfo {
 
 export const GAMES: GameInfo[] = [
   {
-    id: "catch", name: "Snack Rush", icon: "fa:basket-shopping@coral",
-    blurb: "Fill the orders, dodge the chilies.",
-    howTo: "Slide the basket. Catch the snack on the order card to build a combo. Other snacks break it, and chilies cost a heart.",
+    id: "catch",
+    name: "Snack Rush",
+    icon: "fa:basket-shopping@gold",
+    blurb: "Feed your cat. Every missed snack costs a heart.",
+    howTo:
+      "Slide to move your cat under the falling snacks. Catching snacks in a row builds a combo. Missing a snack costs a heart, and so does catching a chili. The game ends when the hearts run out.",
     unit: "points",
-    goals: [[150, 350, 600], [200, 450, 750], [250, 500, 850]],
+    goals: [
+      [300, 900, 1800],
+      [400, 1100, 2200],
+      [500, 1300, 2600],
+    ],
   },
   {
-    id: "stack", name: "Pancake Tower", icon: "fa:layer-group@gold",
+    id: "stack",
+    name: "Pancake Tower",
+    icon: "fa:layer-group@gold",
     blurb: "Stack them straight. How high can you go?",
-    howTo: "Tap to drop each pancake. Anything hanging over the edge is cut off. Three perfect drops in a row make it wider again.",
+    howTo:
+      "Tap to drop each pancake. Anything hanging over the edge is cut off. Three perfect drops in a row make it wider again.",
     unit: "floors",
-    goals: [[8, 16, 26], [10, 20, 32], [10, 20, 32]],
+    goals: [
+      [8, 16, 26],
+      [10, 20, 32],
+      [10, 20, 32],
+    ],
   },
   {
-    id: "merge", name: "Snack Merge", icon: "fa:table-cells-large@coral",
-    blurb: "Combine matching snacks into a feast.",
-    howTo: "Swipe to slide every tile. Two matching tiles merge into a better snack. Reach the goal before the board is stuck. You get one undo.",
+    id: "merge",
+    name: "Snack Merge",
+    icon: "fa:table-cells-large@gold",
+    blurb: "Combine matching snacks. Play until the board is full.",
+    howTo:
+      "Swipe to slide every tile. Two matching tiles merge into a better snack. The game goes on until the board is full and nothing can move. You get one undo.",
     unit: "points",
-    goals: [[400, 800, 1200], [1000, 1800, 2500], [2500, 4000, 5500]],
+    goals: [
+      [600, 1600, 3200],
+      [800, 2000, 4000],
+      [1000, 2500, 5000],
+    ],
   },
+  // {
+  //   id: "trail", name: "Yarn Trail", icon: "fa:route@rose",
+  //   blurb: "Wriggle around and eat fish without tangling.",
+  //   howTo: "Swipe anywhere, up, down, left or right, to steer the worm. Each fish makes it longer and faster. Do not hit the walls, the rocks or your own tail.",
+  //   unit: "fish",
+  //   goals: [[6, 14, 24], [6, 14, 22], [5, 12, 20]],
+  // },
   {
-    id: "trail", name: "Yarn Trail", icon: "fa:route@rose",
-    blurb: "Gather fish without tangling your yarn.",
-    howTo: "Swipe or use the arrows. Each fish makes the yarn longer and faster. Don't hit the walls, the rocks or your own yarn.",
-    unit: "fish",
-    goals: [[6, 14, 24], [6, 14, 22], [5, 12, 20]],
-  },
-  {
-    id: "memory", name: "Memory Feast", icon: "fa:clone@coral",
-    blurb: "Peek, remember, and match before moves run out.",
-    howTo: "Look at the dishes before they flip over. Find every pair within the move limit. Matches in a row and spare moves score extra.",
+    id: "memory",
+    name: "Memory Feast",
+    icon: "fa:clone@gold",
+    blurb: "Match every dish before the time runs out.",
+    howTo:
+      "Look at the dishes before they flip over, then find every pair before the time bar runs out. Matches in a row and spare seconds score extra.",
     unit: "points",
-    goals: [[600, 850, 1050], [800, 1150, 1450], [1000, 1450, 1900]],
+    goals: [
+      [600, 1000, 1500],
+      [800, 1300, 1900],
+      [1000, 1600, 2300],
+    ],
   },
 ];
 
@@ -57,4 +85,6 @@ export const getGame = (id: GameId) => GAMES.find((g) => g.id === id)!;
 export const starsFor = (info: GameInfo, level: Level, score: number) =>
   info.goals[level].filter((goal) => score >= goal).length;
 export const coinsFor = (stars: number, level: Level, score: number) =>
-  score <= 0 ? 0 : PARTICIPATION_COINS + Math.round((stars / 3) * COINS_PER_STAR[level]);
+  score <= 0
+    ? 0
+    : PARTICIPATION_COINS + Math.round((stars / 3) * COINS_PER_STAR[level]);
