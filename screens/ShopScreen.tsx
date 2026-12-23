@@ -10,6 +10,7 @@ import { PriceTag } from "@/components/cozy/PriceTag";
 import { Toast } from "@/components/cozy/Toast";
 import { ShopAction, ShopActionBar } from "@/components/game/ShopActionBar";
 import { CAT_IMAGES, SKINS } from "@/data/catSprites";
+import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 import { SHOP_ITEMS } from "@/data/items";
 import { INGREDIENTS } from "@/data/recipes";
 import { useGame } from "@/game/GameContext";
@@ -20,7 +21,6 @@ import { padToColumns } from "@/utils/padToColumns";
 import { useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 
 type MainTab = "skins" | "decor" | "food";
 
@@ -68,10 +68,7 @@ export default function ShopScreen() {
   const entries = useMemo<Entry[]>(() => {
     if (tab === "skins")
       return SKINS.map((s) => ({ ...s, icon: CAT_IMAGES[s.id].thumb }));
-    if (tab === "decor")
-      return SHOP_ITEMS.filter(
-        (i) => i.room === decorCat,
-      );
+    if (tab === "decor") return SHOP_ITEMS.filter((i) => i.room === decorCat);
     return Object.values(INGREDIENTS).filter(
       (i): i is typeof i & { price: number } => i.price !== undefined,
     );
@@ -82,7 +79,9 @@ export default function ShopScreen() {
 
   const isEquipped = (id: string) => tab === "skins" && state.skin === id;
   const isOwned = (id: string) =>
-    tab === "skins" ? state.ownedSkins.includes(id as SkinId) : state.ownedItems.includes(id);
+    tab === "skins"
+      ? state.ownedSkins.includes(id as SkinId)
+      : state.ownedItems.includes(id);
   const have = (id: string) => state.ingredients[id] ?? 0;
 
   // What the bottom bar offers for the selected entry.
@@ -92,7 +91,10 @@ export default function ShopScreen() {
     const canAfford = state.coins >= selected.price;
     if (tab === "food") {
       subtitle = (
-        <PriceTag price={selected.price} extra={`You have ${have(selected.id)}`} />
+        <PriceTag
+          price={selected.price}
+          extra={`You have ${have(selected.id)}`}
+        />
       );
       action = {
         icon: "fa:bag-shopping",
@@ -107,7 +109,12 @@ export default function ShopScreen() {
         label: "Buy",
         disabled: !canAfford,
         onPress: () =>
-          show((tab === "skins" ? game.buySkin(selected.id as SkinId) : game.buy(selected.id)).message),
+          show(
+            (tab === "skins"
+              ? game.buySkin(selected.id as SkinId)
+              : game.buy(selected.id)
+            ).message,
+          ),
       };
     } else if (tab === "skins") {
       const worn = isEquipped(selected.id);
@@ -131,16 +138,16 @@ export default function ShopScreen() {
 
   const pills =
     tab === "decor"
-        ? DECOR_CATS.map((c) => ({
-            key: c.key,
-            icon: c.icon,
-            label: c.label,
-            active: c.key === decorCat,
-            onPress: () => {
-              setDecorCat(c.key);
-              setSelectedId(null);
-            },
-          }))
+      ? DECOR_CATS.map((c) => ({
+          key: c.key,
+          icon: c.icon,
+          label: c.label,
+          active: c.key === decorCat,
+          onPress: () => {
+            setDecorCat(c.key);
+            setSelectedId(null);
+          },
+        }))
       : [];
 
   return (
