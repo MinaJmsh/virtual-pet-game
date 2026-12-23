@@ -1,14 +1,12 @@
-import { Illustration } from "@/components/cozy/Illustration";
 import { PressableScale } from "@/components/cozy/PressableScale";
 import { SketchBorder } from "@/components/cozy/SketchBorder";
 import {
-  CAT_ANCHORS,
   CAT_CANVAS,
+  CAT_FX,
   CAT_GROUND_Y,
   CAT_IMAGES,
   CatPose,
 } from "@/data/catSprites";
-import { getItem } from "@/data/items";
 import { getBasePose } from "@/game/mood";
 import { GameState } from "@/game/types";
 import { colors } from "@/theme/tokens";
@@ -142,7 +140,7 @@ function Rumble({
         style,
       ]}
     >
-      <Layer src={CAT_IMAGES.hungryRumble} visible={visible} w={w} h={h} />
+      <Layer src={CAT_FX.hungryRumble} visible={visible} w={w} h={h} />
     </Animated.View>
   );
 }
@@ -169,6 +167,8 @@ export function CatDisplay({
   const height = CAT_CANVAS.h * k;
   const box = { w: width, h: height };
   const asleep = state.cat.sleepingUntil !== null;
+
+  const images = CAT_IMAGES[state.skin];
 
   // --- which picture ---
   const [override, setOverride] = useState<"puppy" | "happy" | null>(null);
@@ -254,14 +254,6 @@ export function CatDisplay({
     };
   });
 
-  // --- outfits: placeholders (emoji or images) positioned for the current picture ---
-  const anchors = CAT_ANCHORS[pose];
-  const worn = [
-    { icon: getItem(state.equipped.head)?.icon, at: anchors.hat, size: 0.17 },
-    { icon: getItem(state.equipped.neck)?.icon, at: anchors.neck, size: 0.1 },
-    { icon: getItem(state.equipped.top)?.icon, at: anchors.top, size: 0.15 },
-  ];
-
   return (
     <View style={{ width, height }}>
       {/* the coral rug the cat sits on */}
@@ -287,51 +279,36 @@ export function CatDisplay({
         accessibilityLabel={`Pet ${state.cat.name}`}
       >
         <Animated.View style={[{ width, height }, groupStyle]}>
-          <Layer {...box} src={CAT_IMAGES.idle} visible={pose === "idle"} />
+          <Layer {...box} src={images.idle} visible={pose === "idle"} />
           <Layer
             {...box}
-            src={CAT_IMAGES.idleBlink}
+            src={images.idleBlink}
             visible={pose === "idle" && blinking}
             instant
           />
-          <Layer {...box} src={CAT_IMAGES.hungry} visible={pose === "hungry"} />
+          <Layer {...box} src={images.hungry} visible={pose === "hungry"} />
           <Layer
             {...box}
-            src={CAT_IMAGES.hungryBlink}
+            src={images.hungryBlink}
             visible={pose === "hungry" && blinking}
             instant
           />
           <Rumble {...box} visible={pose === "hungry"} still={reduceMotion} />
-          <Layer {...box} src={CAT_IMAGES.puppy} visible={pose === "puppy"} />
+          <Layer {...box} src={images.puppy} visible={pose === "puppy"} />
           <Sparkles
             {...box}
-            src={CAT_IMAGES.puppySparkles}
+            src={CAT_FX.puppySparkles}
             visible={pose === "puppy"}
             still={reduceMotion}
           />
-          <Layer {...box} src={CAT_IMAGES.happy} visible={pose === "happy"} />
+          <Layer {...box} src={images.happy} visible={pose === "happy"} />
           <Sparkles
             {...box}
-            src={CAT_IMAGES.happySparkles}
+            src={CAT_FX.happySparkles}
             visible={pose === "happy"}
             still={reduceMotion}
           />
-          <Layer {...box} src={CAT_IMAGES.sleep} visible={pose === "sleep"} />
-          {worn.map((w, i) =>
-            w.icon ? (
-              <View
-                key={i}
-                pointerEvents="none"
-                style={{
-                  position: "absolute",
-                  left: w.at[0] * k - (width * w.size) / 2,
-                  top: w.at[1] * k - (width * w.size) / 2,
-                }}
-              >
-                <Illustration icon={w.icon} size={width * w.size} />
-              </View>
-            ) : null,
-          )}
+          <Layer {...box} src={images.sleep} visible={pose === "sleep"} />
         </Animated.View>
       </PressableScale>
     </View>

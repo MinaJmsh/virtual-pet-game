@@ -12,7 +12,7 @@ import { BathShelf } from "@/components/game/BathShelf";
 import { BubbleCloud } from "@/components/game/BubbleCloud";
 import { CatDisplay, CatReaction } from "@/components/game/CatDisplay";
 import { DecorateSheet } from "@/components/game/DecorateSheet";
-import { DressSheet } from "@/components/game/DressSheet";
+import { AppearanceSheet } from "@/components/game/AppearanceSheet";
 import { FurnitureLayer } from "@/components/game/FurnitureLayer";
 import { GamesShelf } from "@/components/game/GamesShelf";
 import { MealShelf } from "@/components/game/MealShelf";
@@ -46,7 +46,7 @@ const HIT_PAD = 24; // forgiving drop area around the cat
 const CAT_W = 230; // on-screen width of the cat picture (try 200 for smaller, 260 for bigger)
 const CAT_TOP = 0.34; // where the cat picture starts, as a share of the room height
 type Rect = { x: number; y: number; w: number; h: number };
-type Mode = "none" | "decorate" | "dress";
+type Mode = "none" | "decorate" | "appearance";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -362,7 +362,7 @@ export default function HomeScreen() {
         <ActionBar
           onCook={() => router.push("/kitchen")}
           onDecorate={() => setMode("decorate")}
-          onDress={() => setMode("dress")}
+          onAppearance={() => setMode("appearance")}
           onShop={() => router.push("/shop")}
         />
       </View>
@@ -383,7 +383,7 @@ export default function HomeScreen() {
               layoutIds={layout.map((p) => p.id)}
             />
           ) : (
-            <DressSheet
+            <AppearanceSheet
               bodyHeight={sheetBodyHeight}
               onClose={() => setMode("none")}
               onToast={show}

@@ -13,12 +13,12 @@ const ICONS = {
 interface Props {
   onCook: () => void;
   onDecorate: () => void;
-  onDress: () => void;
+  onAppearance: () => void;
   onShop: () => void;
 }
 
 /** Menu buttons only. Care activities (feed, wash, sleep, play) happen inside the rooms. */
-export function ActionBar({ onCook, onDecorate, onDress, onShop }: Props) {
+export function ActionBar({ onCook, onDecorate, onAppearance, onShop }: Props) {
   return (
     <View style={styles.row}>
       <View style={styles.slot}>
@@ -33,7 +33,7 @@ export function ActionBar({ onCook, onDecorate, onDress, onShop }: Props) {
         />
       </View>
       <View style={styles.slot}>
-        <ActionButton fill icon={ICONS.dress} label="Dress" onPress={onDress} />
+        <ActionButton fill icon={ICONS.dress} label="Appearance" onPress={onAppearance} />
       </View>
       <View style={styles.slot}>
         <ActionButton fill icon={ICONS.shop} label="Shop" onPress={onShop} />

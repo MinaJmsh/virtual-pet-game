@@ -1,4 +1,5 @@
 // Pure care/economy actions: (state, args) -> ActionResult. No React, no storage.
+import { SKINS } from "@/data/catSprites";
 import { SHOP_ITEMS } from "@/data/items";
 import { INGREDIENTS, RECIPES } from "@/data/recipes";
 import { MAX_FURNITURE, MAX_PLACED } from "@/data/rooms";
@@ -15,11 +16,11 @@ import { clamp } from "./needs";
 import {
   ActionResult,
   CatState,
-  EquipSlot,
   GameState,
   NeedKey,
   Needs,
   RoomId,
+  SkinId,
 } from "./types";
 
 const HOUR_MS = 3_600_000;
@@ -185,29 +186,22 @@ export function buy(state: GameState, itemId: string): ActionResult {
   };
 }
 
-export function toggleEquip(state: GameState, itemId: string): ActionResult {
-  const item = SHOP_ITEMS.find((i) => i.id === itemId);
-  if (!item?.slot) return fail(state, "Can't wear that");
-  if (!state.ownedItems.includes(itemId)) return fail(state, "Buy it first");
-  const wearing = state.equipped[item.slot] === itemId;
+export function buySkin(state: GameState, id: SkinId): ActionResult {
+  const skin = SKINS.find((s) => s.id === id);
+  if (!skin) return fail(state, "Unknown skin");
+  if (state.ownedSkins.includes(id)) return fail(state, "Already owned");
+  if (state.coins < skin.price) return fail(state, "Not enough coins");
   return {
-    state: {
-      ...state,
-      equipped: { ...state.equipped, [item.slot]: wearing ? null : itemId },
-    },
+    state: { ...state, coins: state.coins - skin.price, ownedSkins: [...state.ownedSkins, id] },
     ok: true,
-    coins: 0,
-    message: wearing ? `Took off ${item.name}` : `Wearing ${item.name}!`,
+    coins: -skin.price,
+    message: `Bought ${skin.name}!`,
   };
 }
 
-export function unequipSlot(state: GameState, slot: EquipSlot): ActionResult {
-  return {
-    state: { ...state, equipped: { ...state.equipped, [slot]: null } },
-    ok: true,
-    coins: 0,
-    message: "Took it off",
-  };
+export function useSkin(state: GameState, id: SkinId): ActionResult {
+  if (!state.ownedSkins.includes(id)) return fail(state, "Buy it first");
+  return { state: { ...state, skin: id }, ok: true, coins: 0, message: "New look!" };
 }
 
 /** Puts a furniture/decor item in a room, or takes it out if it is already there. An item lives in one room at a time. */
@@ -217,7 +211,7 @@ export function togglePlace(
   room: RoomId,
 ): ActionResult {
   const item = SHOP_ITEMS.find((i) => i.id === itemId);
-  if (!item || item.category === "outfits")
+  if (!item)
     return fail(state, "Can't place that");
   if (!state.ownedItems.includes(itemId)) return fail(state, "Buy it first");
 
@@ -275,7 +269,7 @@ export function placeFurniture(
   row: number,
 ): ActionResult {
   const item = SHOP_ITEMS.find((i) => i.id === itemId);
-  if (!item || item.room !== room || item.category === "outfits")
+  if (!item || item.room !== room)
     return fail(state, "Can't place that");
   if (!state.ownedItems.includes(itemId)) return fail(state, "Buy it first");
   const here = state.layout[room] ?? [];

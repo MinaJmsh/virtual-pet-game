@@ -1,9 +1,10 @@
 import { ActionButton } from "@/components/cozy/ActionButton";
 import { CozyText } from "@/components/cozy/CozyText";
+import { OutlinedIcon } from "@/components/cozy/OutlinedIcon";
 import { Illustration } from "@/components/cozy/Illustration";
 import { ShelfBar } from "@/components/cozy/ShelfBar";
-import { BED_ICON, MOON_ICON } from "@/data/uiIcons";
-import { spacing } from "@/theme/tokens";
+import { MOON_ICON } from "@/data/uiIcons";
+import { colors, spacing } from "@/theme/tokens";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -17,7 +18,7 @@ export function SleepShelf({ asleep, onToggle }: Props) {
   return (
     <ShelfBar>
       <View style={styles.row}>
-        <Illustration icon={asleep ? MOON_ICON : BED_ICON} size={56} />
+        <Illustration icon={MOON_ICON} size={56} />
         <View style={styles.info}>
           <CozyText variant="title">{asleep ? "Sleeping..." : "Bedtime"}</CozyText>
           <CozyText variant="label" color="textSecondary">
@@ -27,7 +28,8 @@ export function SleepShelf({ asleep, onToggle }: Props) {
           </CozyText>
         </View>
         <ActionButton
-          icon={asleep ? "fa:sun" : MOON_ICON}
+          icon=""
+          iconNode={<OutlinedIcon name={asleep ? "sun" : "bed"} size={22} fill={colors.creamWhite} />}
           label={asleep ? "Wake up" : "Sleep"}
           onPress={onToggle}
         />

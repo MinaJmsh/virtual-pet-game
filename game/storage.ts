@@ -50,7 +50,8 @@ function sanitize(raw: unknown): GameState {
     ingredients: { ...base.ingredients, ...saved.ingredients },
     meals: { ...saved.meals },
     ownedItems: Array.isArray(saved.ownedItems) ? saved.ownedItems : [],
-    equipped: { ...saved.equipped },
+    ownedSkins: Array.isArray(saved.ownedSkins) ? saved.ownedSkins : base.ownedSkins,
+    skin: saved.skin && saved.ownedSkins?.includes(saved.skin) ? saved.skin : "orange",
     placed: { ...saved.placed },
     layout: sanitizeLayout(saved.layout),
     selectedRoom:

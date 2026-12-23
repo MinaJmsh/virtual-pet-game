@@ -1,5 +1,5 @@
 import { colors, radii } from "@/theme/tokens";
-import React from "react";
+import React, { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { CozyText } from "./CozyText";
 import { IconSource, Illustration } from "./Illustration";
@@ -8,6 +8,7 @@ import { SketchBorder } from "./SketchBorder";
 
 interface Props {
   icon: IconSource;
+  iconNode?: ReactNode; // custom icon drawn instead of `icon` (e.g. an OutlinedIcon)
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -15,7 +16,7 @@ interface Props {
 }
 
 /** The one primary-action button (Cook, Buy, Use, Feed...). Only icon and caption change. */
-export function ActionButton({ icon, label, onPress, disabled, fill }: Props) {
+export function ActionButton({ icon, iconNode, label, onPress, disabled, fill }: Props) {
   return (
     <PressableScale
       onPress={onPress}
@@ -27,11 +28,13 @@ export function ActionButton({ icon, label, onPress, disabled, fill }: Props) {
       pressedStyle={styles.pressed}
     >
       <View style={{ opacity: disabled ? 0.45 : 1 }}>
-        <Illustration
-          icon={icon}
-          size={28}
-          color={disabled ? colors.disabledText : colors.outline}
-        />
+        {iconNode ?? (
+          <Illustration
+            icon={icon}
+            size={28}
+            color={disabled ? colors.disabledText : colors.outline}
+          />
+        )}
       </View>
       <CozyText
         variant="caption"

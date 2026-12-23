@@ -9,10 +9,11 @@ import { IconSource } from "@/components/cozy/Illustration";
 import { PriceTag } from "@/components/cozy/PriceTag";
 import { Toast } from "@/components/cozy/Toast";
 import { ShopAction, ShopActionBar } from "@/components/game/ShopActionBar";
+import { CAT_IMAGES, SKINS } from "@/data/catSprites";
 import { SHOP_ITEMS } from "@/data/items";
 import { INGREDIENTS } from "@/data/recipes";
 import { useGame } from "@/game/GameContext";
-import { EquipSlot, RoomId } from "@/game/types";
+import { RoomId, SkinId } from "@/game/types";
 import { useToast } from "@/hooks/use-toast";
 import { colors, spacing } from "@/theme/tokens";
 import { padToColumns } from "@/utils/padToColumns";
@@ -21,18 +22,12 @@ import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
 
-type MainTab = "wear" | "decor" | "food";
+type MainTab = "skins" | "decor" | "food";
 
 const TABS: FolderTab[] = [
-  { key: "wear", icon: "fa:shirt" },
+  { key: "skins", icon: "fa:paw" },
   { key: "decor", icon: "fa:couch" },
   { key: "food", icon: "fa:carrot" },
-];
-
-const WEAR_CATS: { key: EquipSlot; icon: FaIconName; label: string }[] = [
-  { key: "head", icon: "crown", label: "Hats" },
-  { key: "top", icon: "shirt", label: "Tops" },
-  { key: "neck", icon: "ribbon", label: "Accessories" },
 ];
 
 // Same order as the rooms in the game.
@@ -49,7 +44,6 @@ interface Entry {
   description: string;
   icon: IconSource;
   price: number;
-  slot?: EquipSlot;
 }
 
 export default function ShopScreen() {
@@ -61,14 +55,9 @@ export default function ShopScreen() {
   const params = useLocalSearchParams<{ tab?: string; cat?: string }>();
   const startTab: MainTab = TABS.some((t) => t.key === params.tab)
     ? (params.tab as MainTab)
-    : "wear";
+    : "skins";
 
   const [tab, setTab] = useState<MainTab>(startTab);
-  const [wearCat, setWearCat] = useState<EquipSlot>(
-    startTab === "wear"
-      ? (WEAR_CATS.find((c) => c.key === params.cat)?.key ?? "head")
-      : "head",
-  );
   const [decorCat, setDecorCat] = useState<RoomId>(
     startTab === "decor"
       ? (DECOR_CATS.find((c) => c.key === params.cat)?.key ?? "kitchen")
@@ -77,20 +66,23 @@ export default function ShopScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const entries = useMemo<Entry[]>(() => {
-    if (tab === "wear") return SHOP_ITEMS.filter((i) => i.slot === wearCat);
+    if (tab === "skins")
+      return SKINS.map((s) => ({ ...s, icon: CAT_IMAGES[s.id].thumb }));
     if (tab === "decor")
       return SHOP_ITEMS.filter(
-        (i) => i.category !== "outfits" && i.room === decorCat,
+        (i) => i.room === decorCat,
       );
     return Object.values(INGREDIENTS).filter(
       (i): i is typeof i & { price: number } => i.price !== undefined,
     );
-  }, [tab, wearCat, decorCat]);
+  }, [tab, decorCat]);
 
   const data = useMemo(() => padToColumns(entries, 3), [entries]);
   const selected = entries.find((e) => e.id === selectedId) ?? null;
 
-  const isEquipped = (id: string) => Object.values(state.equipped).includes(id);
+  const isEquipped = (id: string) => tab === "skins" && state.skin === id;
+  const isOwned = (id: string) =>
+    tab === "skins" ? state.ownedSkins.includes(id as SkinId) : state.ownedItems.includes(id);
   const have = (id: string) => state.ingredients[id] ?? 0;
 
   // What the bottom bar offers for the selected entry.
@@ -108,21 +100,23 @@ export default function ShopScreen() {
         disabled: !canAfford,
         onPress: () => show(game.buyIngredient(selected.id).message),
       };
-    } else if (!state.ownedItems.includes(selected.id)) {
+    } else if (!isOwned(selected.id)) {
       subtitle = <PriceTag price={selected.price} />;
       action = {
         icon: "fa:bag-shopping",
         label: "Buy",
         disabled: !canAfford,
-        onPress: () => show(game.buy(selected.id).message),
+        onPress: () =>
+          show((tab === "skins" ? game.buySkin(selected.id as SkinId) : game.buy(selected.id)).message),
       };
-    } else if (selected.slot) {
+    } else if (tab === "skins") {
       const worn = isEquipped(selected.id);
       subtitle = "Owned";
       action = {
-        icon: worn ? "fa:xmark" : "fa:circle-check",
-        label: worn ? "Remove" : "Use",
-        onPress: () => show(game.toggleEquip(selected.id).message),
+        icon: "fa:circle-check",
+        label: worn ? "In Use" : "Use",
+        disabled: worn,
+        onPress: () => show(game.wearSkin(selected.id as SkinId).message),
       };
     } else {
       subtitle = "Owned · place it with Decorate";
@@ -136,18 +130,7 @@ export default function ShopScreen() {
   }
 
   const pills =
-    tab === "wear"
-      ? WEAR_CATS.map((c) => ({
-          key: c.key,
-          icon: c.icon,
-          label: c.label,
-          active: c.key === wearCat,
-          onPress: () => {
-            setWearCat(c.key);
-            setSelectedId(null);
-          },
-        }))
-      : tab === "decor"
+    tab === "decor"
         ? DECOR_CATS.map((c) => ({
             key: c.key,
             icon: c.icon,
@@ -158,7 +141,7 @@ export default function ShopScreen() {
               setSelectedId(null);
             },
           }))
-        : [];
+      : [];
 
   return (
     <View style={styles.screen}>
@@ -200,7 +183,7 @@ export default function ShopScreen() {
       <CozyList
         data={data}
         numColumns={3}
-        key={`${tab}-${wearCat}-${decorCat}`}
+        key={`${tab}-${decorCat}`}
         keyExtractor={(item, i) => item?.id ?? `pad-${i}`}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.grid}
@@ -209,7 +192,7 @@ export default function ShopScreen() {
           const caption =
             tab === "food" ? (
               <PriceTag price={item.price} extra={`x${have(item.id)}`} />
-            ) : state.ownedItems.includes(item.id) ? (
+            ) : isOwned(item.id) ? (
               "Owned"
             ) : (
               <PriceTag price={item.price} />

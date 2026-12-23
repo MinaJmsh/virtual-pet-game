@@ -12,7 +12,7 @@ import * as actions from "./careActions";
 import { TICK_MS } from "./config";
 import { applyElapsed } from "./needs";
 import { loadGame, saveGame } from "./storage";
-import { ActionResult, EquipSlot, GameState, RoomId } from "./types";
+import { ActionResult, GameState, RoomId, SkinId } from "./types";
 
 interface GameApi {
   state: GameState;
@@ -23,8 +23,8 @@ interface GameApi {
   toggleSleep: () => ActionResult;
   buy: (itemId: string) => ActionResult;
   buyIngredient: (id: string) => ActionResult;
-  toggleEquip: (itemId: string) => ActionResult;
-  unequip: (slot: EquipSlot) => ActionResult;
+  buySkin: (id: SkinId) => ActionResult;
+  wearSkin: (id: SkinId) => ActionResult;
   togglePlace: (itemId: string, room: RoomId) => ActionResult;
   claimReward: (coins: number, fish?: number) => ActionResult;
   selectRoom: (room: RoomId) => void;
@@ -93,8 +93,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       toggleSleep: () => run((s, now) => actions.toggleSleep(s, now)),
       buy: (id) => run((s) => actions.buy(s, id)),
       buyIngredient: (id) => run((s) => actions.buyIngredient(s, id)),
-      toggleEquip: (id) => run((s) => actions.toggleEquip(s, id)),
-      unequip: (slot) => run((s) => actions.unequipSlot(s, slot)),
+      buySkin: (id) => run((s) => actions.buySkin(s, id)),
+      wearSkin: (id) => run((s) => actions.useSkin(s, id)),
       togglePlace: (id, room) => run((s) => actions.togglePlace(s, id, room)),
       placeFurniture: (id, room, col, row) =>
         run((s) => actions.placeFurniture(s, id, room, col, row)),
