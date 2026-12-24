@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Cozy kitty",
-    "slug": "pet-game",
+    "slug": "cozy-kitty",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -43,6 +43,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "54d6bd89-350f-4528-9a89-c8a60172eb50"
+      }
+    },
+    "owner": "mina02"
   }
 }
