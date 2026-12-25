@@ -1,3 +1,6 @@
+import { Tutorial } from "@/components/cozy/Tutorial";
+import { TutorialId, TUTORIALS } from "@/data/tutorials";
+import { playSfx } from "@/audio/sound";
 import { ActionButton } from "@/components/cozy/ActionButton";
 import { BackButton } from "@/components/cozy/BackButton";
 import { CozyText } from "@/components/cozy/CozyText";
@@ -109,6 +112,7 @@ export function GameShell({ id, board, background }: GameShellProps) {
 
   const start = () => {
     ended.current = false;
+    playSfx("start");
     setResult(null);
     setStats([]);
     setRound((r) => r + 1);
@@ -120,6 +124,7 @@ export function GameShell({ id, board, background }: GameShellProps) {
     ended.current = true;
 
     const stars = starsFor(info, level, score);
+    playSfx(stars > 0 ? "win" : "lose");
     const reward = game.claimReward(coinsFor(stars, level, score), fish);
 
     setResult({
@@ -238,6 +243,7 @@ export function GameShell({ id, board, background }: GameShellProps) {
           </PopupCard>
         )}
       </ImageBackground>
+      {round === 0 && id in TUTORIALS ? <Tutorial id={id as TutorialId} /> : null}
     </View>
   );
 }

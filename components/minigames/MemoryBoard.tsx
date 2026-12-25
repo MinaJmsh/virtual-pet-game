@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { CozyText } from "@/components/cozy/CozyText";
 import { Illustration } from "@/components/cozy/Illustration";
 import { PressableScale } from "@/components/cozy/PressableScale";
@@ -104,6 +105,7 @@ export function MemoryBoard({ level, setStats, end }: BoardProps) {
       done.current.includes(i)
     )
       return;
+    playSfx("flip");
     picks.current = [...picks.current, i];
     setOpen(picks.current);
     if (picks.current.length < 2) return;
@@ -113,6 +115,7 @@ export function MemoryBoard({ level, setStats, end }: BoardProps) {
     if (!hit) setWrong(pair);
     later(
       () => {
+        playSfx(hit ? "match" : "error");
         streak.current = hit ? streak.current + 1 : 0;
         if (hit) {
           points.current += 100 + (streak.current - 1) * 50;
@@ -155,6 +158,7 @@ export function MemoryBoard({ level, setStats, end }: BoardProps) {
             >
               <PressableScale
                 onPress={() => flip(i)}
+                sound={null}
                 accessibilityRole="button"
                 accessibilityLabel={
                   up ? face.replace(/_/g, " ") : "Hidden card"

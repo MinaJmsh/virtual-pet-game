@@ -1,3 +1,4 @@
+import { MusicDirector } from "@/audio/MusicDirector";
 import { GameProvider } from "@/game/GameContext";
 import { colors } from "@/theme/tokens";
 import {
@@ -39,6 +40,7 @@ export default function RootLayout() {
   return (
     <GameProvider>
       <StatusBar style="dark" />
+      <MusicDirector />
       <Shell>
         <Stack
           screenOptions={{

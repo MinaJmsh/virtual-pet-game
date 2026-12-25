@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { CozyText } from "@/components/cozy/CozyText";
 import { Illustration } from "@/components/cozy/Illustration";
 import { SketchBorder, SketchLine } from "@/components/cozy/SketchBorder";
@@ -34,7 +35,8 @@ export function FishingBoard({ level, setStats, end }: BoardProps) {
     note: "Wait for a bite...", shown: "", over: false,
   }).current;
 
-  const lose = (note: string) => {
+  const lose = (note: string, caught = false) => {
+    playSfx(caught ? "match" : "bad");
     s.phase = "wait";
     s.timer = wait();
     s.note = note;
@@ -54,6 +56,7 @@ export function FishingBoard({ level, setStats, end }: BoardProps) {
         s.phase = "bite";
         s.timer = [1.1, 0.85, 0.65][level];
         s.note = "Bite! Tap now!";
+        playSfx("bubble");
       }
     } else if (s.phase === "bite") {
       s.timer -= dt;
@@ -77,7 +80,7 @@ export function FishingBoard({ level, setStats, end }: BoardProps) {
       if (s.meter >= 1) {
         s.score += s.kind.points;
         s.caught += 1;
-        lose(`Caught a ${s.kind.name.toLowerCase()}! +${s.kind.points}`);
+        lose(`Caught a ${s.kind.name.toLowerCase()}! +${s.kind.points}`, true);
       } else if (s.meter <= 0) lose("It slipped off the hook");
     }
     const label = `${Math.ceil(s.time)}|${s.score}|${s.caught}`;
@@ -93,6 +96,7 @@ export function FishingBoard({ level, setStats, end }: BoardProps) {
 
   const press = () => {
     holding.current = true;
+    if (s.phase !== "reel") playSfx("water");
     if (s.phase === "bite") {
       s.phase = "reel";
       s.kind = pickKind();

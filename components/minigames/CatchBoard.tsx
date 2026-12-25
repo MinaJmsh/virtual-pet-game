@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { CozyText } from "@/components/cozy/CozyText";
 import { Illustration } from "@/components/cozy/Illustration";
 import { DISH_ICONS, INGREDIENT_ICONS } from "@/data/foodIcons";
@@ -102,8 +103,10 @@ export function CatchBoard({ level, setStats, end }: BoardProps) {
     if (s.moodT === 0) s.mood = "idle";
     s.pops.forEach((p) => (p.age += dt));
     s.pops = s.pops.filter((p) => p.age < 0.7);
-    const pop = (d: Drop, text: string, bad: boolean) =>
+    const pop = (d: Drop, text: string, bad: boolean) => {
+      playSfx(bad ? "bad" : "pop");
       s.pops.push({ id: d.id, x: d.x, age: 0, bad, text });
+    };
     s.drops = s.drops.filter((d) => {
       const before = d.y;
       d.y += d.speed * dt;

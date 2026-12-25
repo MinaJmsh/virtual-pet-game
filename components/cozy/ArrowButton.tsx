@@ -22,6 +22,7 @@ export function ArrowButton({
     <PressableScale
       onPress={onPress}
       scaleTo={0.9}
+      sound={null} // changing room plays its own whoosh
       accessibilityRole="button"
       accessibilityLabel={direction === "left" ? "Previous" : "Next"}
     >

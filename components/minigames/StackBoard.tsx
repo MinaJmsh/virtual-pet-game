@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { CozyText } from "@/components/cozy/CozyText";
 import { SketchBorder } from "@/components/cozy/SketchBorder";
 import { dropSlab, Slab } from "@/game/minigames/logic";
@@ -88,6 +89,7 @@ export function StackBoard({ level, setStats, end }: BoardProps) {
         tone,
         key: s.falls.length + s.stack.length * 10,
       });
+    playSfx(!res ? "bad" : res.perfect ? "perfect" : "drop");
     if (!res) {
       s.over = true;
       offcut(m.x, m.w, s.dir);

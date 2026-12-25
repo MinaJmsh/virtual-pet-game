@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { ActionButton } from "@/components/cozy/ActionButton";
 import { CozyText } from "@/components/cozy/CozyText";
 import { Illustration } from "@/components/cozy/Illustration";
@@ -134,6 +135,7 @@ export function MergeBoard({ level, setStats, end }: BoardProps) {
     if (over.current) return;
     const res = slideTiles(game.tiles, dir, nextId.current);
     if (!res.moved) return;
+    playSfx(res.gained > 0 ? "merge" : "whoosh");
     if (!undoUsed) setUndo(game);
     let tiles = spawnTile(res.tiles, res.nextId, FOUR_CHANCE[level]);
     nextId.current = res.nextId + 1;

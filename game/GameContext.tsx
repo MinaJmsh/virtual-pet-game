@@ -1,3 +1,4 @@
+import { playSfx, SfxName } from "@/audio/sound";
 import React, {
   createContext,
   useCallback,
@@ -72,11 +73,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [tick]);
 
   const run = useCallback(
-    (fn: (s: GameState, now: number) => ActionResult): ActionResult => {
+    (
+      fn: (s: GameState, now: number) => ActionResult,
+      sound?: SfxName,
+    ): ActionResult => {
       const now = Date.now();
       const base = applyElapsed(ref.current as GameState, now);
       const result = fn(base, now);
       commit(result.state);
+      if (result.ok) {
+        if (sound) playSfx(sound);
+      } else if (result.message) playSfx("error");
       return result;
     },
     [commit],
@@ -86,27 +93,37 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!state) return null;
     return {
       state,
-      cook: (id) => run((s) => actions.cook(s, id)),
-      feedMeal: (id) => run((s) => actions.feedMeal(s, id)),
-      bathe: () => run((s) => actions.bathe(s)),
-      pet: () => run((s, now) => actions.pet(s, now)),
-      toggleSleep: () => run((s, now) => actions.toggleSleep(s, now)),
-      buy: (id) => run((s) => actions.buy(s, id)),
-      buyIngredient: (id) => run((s) => actions.buyIngredient(s, id)),
-      buySkin: (id) => run((s) => actions.buySkin(s, id)),
-      wearSkin: (id) => run((s) => actions.useSkin(s, id)),
-      togglePlace: (id, room) => run((s) => actions.togglePlace(s, id, room)),
+      cook: (id) => run((s) => actions.cook(s, id), "cook"),
+      feedMeal: (id) => run((s) => actions.feedMeal(s, id), "eat"),
+      bathe: () => run((s) => actions.bathe(s), "sparkle"),
+      pet: () => {
+        const r = run((s, now) => actions.pet(s, now), "purr");
+        if (r.ok) playSfx("meow");
+        return r;
+      },
+      toggleSleep: () => {
+        const r = run((s, now) => actions.toggleSleep(s, now));
+        if (r.ok) playSfx(r.state.cat.sleepingUntil === null ? "wake" : "sleep");
+        return r;
+      },
+      buy: (id) => run((s) => actions.buy(s, id), "coin"),
+      buyIngredient: (id) => run((s) => actions.buyIngredient(s, id), "coin"),
+      buySkin: (id) => run((s) => actions.buySkin(s, id), "coin"),
+      wearSkin: (id) => run((s) => actions.useSkin(s, id), "sparkle"),
+      togglePlace: (id, room) => run((s) => actions.togglePlace(s, id, room), "place"),
       placeFurniture: (id, room, col, row) =>
-        run((s) => actions.placeFurniture(s, id, room, col, row)),
+        run((s) => actions.placeFurniture(s, id, room, col, row), "place"),
       removeFurniture: (id, room) =>
-        run((s) => actions.removeFurniture(s, id, room)),
+        run((s) => actions.removeFurniture(s, id, room), "pop"),
       claimReward: (coins, fish) =>
         run((s) => actions.claimReward(s, coins, fish)),
-      selectRoom: (room) =>
+      selectRoom: (room) => {
+        playSfx("whoosh");
         commit({
           ...applyElapsed(ref.current as GameState, Date.now()),
           selectedRoom: room,
-        }),
+        });
+      },
     };
   }, [state, run, commit]);
 

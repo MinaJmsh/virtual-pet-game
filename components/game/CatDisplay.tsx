@@ -274,6 +274,7 @@ export function CatDisplay({
       <PressableScale
         onPress={onPress}
         scaleTo={0.97}
+        sound={null} // petting purrs instead
         style={{ width, height }}
         accessibilityRole="button"
         accessibilityLabel={`Pet ${state.cat.name}`}

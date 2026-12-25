@@ -1,3 +1,4 @@
+import { playSfx } from "@/audio/sound";
 import { Illustration } from "@/components/cozy/Illustration";
 import { SketchBorder } from "@/components/cozy/SketchBorder";
 import { FISH_ICON } from "@/data/currencyIcons";
@@ -64,6 +65,7 @@ export function TrailBoard({ level, setStats, end }: BoardProps) {
     const out = head[0] < 0 || head[0] >= COLS || head[1] < 0 || head[1] >= ROWS;
     if (out || solid.some((p) => same(p, head)) || rocks.some((r) => same(r, head))) {
       s.over = true;
+      playSfx("bad");
       end(s.score, Math.floor(s.score / 5));
       return;
     }
@@ -71,6 +73,7 @@ export function TrailBoard({ level, setStats, end }: BoardProps) {
     s.body = [head, ...solid];
     if (eats) {
       s.score += 1;
+      playSfx("pop");
       s.joyUntil = Date.now() + 700;
       s.fish = freeSpot([...s.body, ...rocks]);
       setStats([{ icon: FISH_ICON, value: s.score }]);

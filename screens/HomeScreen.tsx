@@ -1,3 +1,6 @@
+import { HomeTutorial } from "@/components/cozy/Tutorial";
+import { playSfx } from "@/audio/sound";
+import { SettingsButton } from "@/components/cozy/SettingsButton";
 import { ArrowButton } from "@/components/cozy/ArrowButton";
 import { CozyText } from "@/components/cozy/CozyText";
 import { CurrencyPill } from "@/components/cozy/CurrencyPill";
@@ -141,6 +144,7 @@ export default function HomeScreen() {
   const onMealStart = (recipeId: string, x: number, y: number) => {
     measureCat();
     measureRoot();
+    playSfx("pop");
     setDrag({
       icon: RECIPES.find((r) => r.id === recipeId)?.icon ?? "fa:utensils",
       x,
@@ -180,6 +184,7 @@ export default function HomeScreen() {
   };
   const onBathStart = () => {
     measureCat();
+    playSfx("pop");
     lastPoint.current = null;
     if (asleep) show("Shh... your cat is sleeping");
   };
@@ -193,6 +198,11 @@ export default function HomeScreen() {
       key !== BATH_STEPS[bathRef.current.step].key
     )
       return;
+    // rubbing sound, repeated while the finger moves
+    playSfx(
+      key === "shampoo" ? "bubble" : key === "dryer" ? "dryer" : "water",
+      280,
+    );
     addBath(Math.hypot(x - last.x, y - last.y));
   };
   const onBathRelease = (key: string, x: number, y: number) => {
@@ -228,6 +238,9 @@ export default function HomeScreen() {
           onPress={() => router.push("/shop")}
         />
         <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
+        <View style={styles.settings}>
+          <SettingsButton />
+        </View>
       </GinghamHeader>
       <View
         style={styles.room}
@@ -361,8 +374,14 @@ export default function HomeScreen() {
         <NeedsPanel needs={state.cat.needs} />
         <ActionBar
           onCook={() => router.push("/kitchen")}
-          onDecorate={() => setMode("decorate")}
-          onAppearance={() => setMode("appearance")}
+          onDecorate={() => {
+            playSfx("open");
+            setMode("decorate");
+          }}
+          onAppearance={() => {
+            playSfx("open");
+            setMode("appearance");
+          }}
           onShop={() => router.push("/shop")}
         />
       </View>
@@ -405,6 +424,7 @@ export default function HomeScreen() {
           <Illustration icon={drag.icon} size={56} />
         </View>
       ) : null}
+      <HomeTutorial tip={mode === "decorate" ? "decorate" : room} />
     </View>
   );
 }
@@ -412,6 +432,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bgApp },
   room: { flex: 1, overflow: "hidden" },
+  settings: { marginLeft: "auto" },
   roomName: {
     alignSelf: "center",
     marginTop: spacing.md,
