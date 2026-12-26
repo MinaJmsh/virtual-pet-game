@@ -1,4 +1,5 @@
 // Pure care/economy actions: (state, args) -> ActionResult. No React, no storage.
+import { levelInfo, unlockLevel, XP_BATH, XP_FEED } from "./levels";
 import { SKINS } from "@/data/catSprites";
 import { SHOP_ITEMS } from "@/data/items";
 import { INGREDIENTS, RECIPES } from "@/data/recipes";
@@ -31,6 +32,9 @@ const fail = (state: GameState, message: string): ActionResult => ({
   coins: 0,
   message,
 });
+
+const locked = (state: GameState, id: string) =>
+  levelInfo(state.xp).level < unlockLevel(id);
 
 function changeNeeds(cat: CatState, delta: Partial<Needs>): CatState {
   const needs = { ...cat.needs };
@@ -86,10 +90,10 @@ export function feedMeal(state: GameState, recipeId: string): ActionResult {
     happiness: recipe.happinessGain ?? 0,
   });
   return {
-    state: { ...state, meals, coins: state.coins + earned, cat },
+    state: { ...state, meals, coins: state.coins + earned, xp: state.xp + XP_FEED, cat },
     ok: true,
     coins: earned,
-    message: earned ? `Yum! +${earned} coins` : "Yum!",
+    message: earned ? `Yum! +${earned} coins · +${XP_FEED} XP` : `Yum! +${XP_FEED} XP`,
   };
 }
 
@@ -100,11 +104,14 @@ export function bathe(state: GameState): ActionResult {
     state: {
       ...state,
       coins: state.coins + earned,
+      xp: state.xp + (earned ? XP_BATH : 0),
       cat: changeNeeds(state.cat, { hygiene: BATH_GAIN }),
     },
     ok: true,
     coins: earned,
-    message: earned ? `Squeaky clean! +${earned} coins` : "Squeaky clean!",
+    message: earned
+      ? `Squeaky clean! +${earned} coins · +${XP_BATH} XP`
+      : "Squeaky clean!",
   };
 }
 
@@ -152,12 +159,14 @@ export function claimReward(
 ): ActionResult {
   const earned = Math.max(0, Math.floor(coins));
   const gotFish = Math.max(0, Math.floor(fish));
-  const parts = [`+${earned} coins`];
+  const xp = Math.round(earned / 3); // coins pay more than XP, so levels don't fly by
+  const parts = [`+${earned} coins`, `+${xp} XP`];
   if (gotFish) parts.push(`+${gotFish} fish`);
   return {
     state: {
       ...state,
       coins: state.coins + earned,
+      xp: state.xp + xp,
       ingredients: {
         ...state.ingredients,
         fish: (state.ingredients.fish ?? 0) + gotFish,
@@ -173,6 +182,8 @@ export function buy(state: GameState, itemId: string): ActionResult {
   const item = SHOP_ITEMS.find((i) => i.id === itemId);
   if (!item) return fail(state, "Unknown item");
   if (state.ownedItems.includes(itemId)) return fail(state, "Already owned");
+  if (locked(state, itemId))
+    return fail(state, `Unlocks at level ${unlockLevel(itemId)}`);
   if (state.coins < item.price) return fail(state, "Not enough coins");
   return {
     state: {
@@ -190,6 +201,8 @@ export function buySkin(state: GameState, id: SkinId): ActionResult {
   const skin = SKINS.find((s) => s.id === id);
   if (!skin) return fail(state, "Unknown skin");
   if (state.ownedSkins.includes(id)) return fail(state, "Already owned");
+  if (locked(state, id))
+    return fail(state, `Unlocks at level ${unlockLevel(id)}`);
   if (state.coins < skin.price) return fail(state, "Not enough coins");
   return {
     state: { ...state, coins: state.coins - skin.price, ownedSkins: [...state.ownedSkins, id] },
@@ -246,6 +259,8 @@ export function togglePlace(
 export function buyIngredient(state: GameState, id: string): ActionResult {
   const ing = INGREDIENTS[id];
   if (!ing || ing.price === undefined) return fail(state, "Can't buy that");
+  if (locked(state, id))
+    return fail(state, `Unlocks at level ${unlockLevel(id)}`);
   if (state.coins < ing.price) return fail(state, "Not enough coins");
   return {
     state: {

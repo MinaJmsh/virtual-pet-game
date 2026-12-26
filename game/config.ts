@@ -3,7 +3,7 @@ export const SAVE_VERSION = 2;
 export const SAVE_KEY = "virtual-cat-save";
 
 export const START_NEED = 75;
-export const START_COINS = 100;
+export const START_COINS = 1000000;
 export const MAX_OFFLINE_HOURS = 12;
 
 // Points lost per hour. Full -> empty takes roughly: hunger ~17h, energy ~20h, hygiene/happiness ~25h.
@@ -21,7 +21,7 @@ export const PET_COOLDOWN_MS = 500; // petting can't be spammed to fill happines
 export const NOT_HUNGRY_ABOVE = 90; // a meal is refused above this hunger level
 
 // Coins are only paid when the need was actually low, so spamming can't farm coins.
-export const CARE_COIN_REWARD = 3;
+export const CARE_COIN_REWARD = 10;
 export const REWARD_NEED_THRESHOLD = 80;
 
 export const TICK_MS = 15_000;

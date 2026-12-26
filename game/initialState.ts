@@ -7,6 +7,7 @@ export function createInitialState(now: number = Date.now()): GameState {
     saveVersion: SAVE_VERSION,
     lastUpdated: now,
     coins: START_COINS,
+    xp: 0,
     cat: {
       name: "Mochi",
       lifeStage: "kitten",

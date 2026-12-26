@@ -15,7 +15,7 @@ import { colors, spacing } from "@/theme/tokens";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
+import { COIN_ICON } from "@/data/currencyIcons";
 
 /** Mini games menu, opened from the bar at the bottom of the playroom. */
 export default function GamesScreen() {
@@ -32,7 +32,6 @@ export default function GamesScreen() {
       <GinghamHeader withTab>
         <BackButton />
         <CurrencyPill icon={COIN_ICON} value={state.coins} />
-        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
       </GinghamHeader>
       <FolderTabRow tabs={[{ key: "games", icon: "fa:gamepad" }]} activeKey="games" onChange={() => {}} overlap />
       <CozyList

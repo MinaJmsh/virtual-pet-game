@@ -1,3 +1,5 @@
+import { LevelBadge } from "@/components/game/LevelBadge";
+import { levelInfo, unlockLevel } from "@/game/levels";
 import { BackButton } from "@/components/cozy/BackButton";
 import { CategoryPill, FaIconName } from "@/components/cozy/CategoryPill";
 import { CozyList } from "@/components/cozy/CozyList";
@@ -10,7 +12,7 @@ import { PriceTag } from "@/components/cozy/PriceTag";
 import { Toast } from "@/components/cozy/Toast";
 import { ShopAction, ShopActionBar } from "@/components/game/ShopActionBar";
 import { CAT_IMAGES, SKINS } from "@/data/catSprites";
-import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
+import { COIN_ICON } from "@/data/currencyIcons";
 import { SHOP_ITEMS } from "@/data/items";
 import { INGREDIENTS } from "@/data/recipes";
 import { useGame } from "@/game/GameContext";
@@ -74,7 +76,11 @@ export default function ShopScreen() {
     );
   }, [tab, decorCat]);
 
-  const data = useMemo(() => padToColumns(entries, 3), [entries]);
+  // What you can buy first, then by the level that unlocks it.
+  const data = useMemo(
+    () => padToColumns([...entries].sort((a, b) => unlockLevel(a.id) - unlockLevel(b.id)), 3),
+    [entries],
+  );
   const selected = entries.find((e) => e.id === selectedId) ?? null;
 
   const isEquipped = (id: string) => tab === "skins" && state.skin === id;
@@ -84,12 +90,20 @@ export default function ShopScreen() {
       : state.ownedItems.includes(id);
   const have = (id: string) => state.ingredients[id] ?? 0;
 
+  const { level } = levelInfo(state.xp);
+  // Things you already own are never locked.
+  const isLocked = (id: string) =>
+    unlockLevel(id) > level && (tab === "food" || !isOwned(id));
+
   // What the bottom bar offers for the selected entry.
   let subtitle: React.ReactNode = "";
   let action: ShopAction | null = null;
   if (selected) {
     const canAfford = state.coins >= selected.price;
-    if (tab === "food") {
+    if (isLocked(selected.id)) {
+      subtitle = `Unlocks at level ${unlockLevel(selected.id)}`;
+      action = { icon: "fa:lock", label: "Locked", disabled: true, onPress: () => {} };
+    } else if (tab === "food") {
       subtitle = (
         <PriceTag
           price={selected.price}
@@ -154,8 +168,8 @@ export default function ShopScreen() {
     <View style={styles.screen}>
       <GinghamHeader withTab>
         <BackButton />
+        <LevelBadge />
         <CurrencyPill icon={COIN_ICON} value={state.coins} />
-        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
       </GinghamHeader>
       <FolderTabRow
         tabs={TABS}
@@ -196,8 +210,9 @@ export default function ShopScreen() {
         contentContainerStyle={styles.grid}
         renderItem={({ item }) => {
           if (!item) return <View style={{ flex: 1 }} />;
-          const caption =
-            tab === "food" ? (
+          const caption = isLocked(item.id) ? (
+              `Level ${unlockLevel(item.id)}`
+            ) : tab === "food" ? (
               <PriceTag price={item.price} extra={`x${have(item.id)}`} />
             ) : isOwned(item.id) ? (
               "Owned"
@@ -206,7 +221,7 @@ export default function ShopScreen() {
             );
           return (
             <GridCell
-              icon={item.icon}
+              icon={isLocked(item.id) ? "fa:lock@outlineSoft" : item.icon}
               name={item.name}
               selected={item.id === selectedId}
               statusLabel={

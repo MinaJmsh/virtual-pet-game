@@ -1,4 +1,5 @@
 import { MusicDirector } from "@/audio/MusicDirector";
+import { LevelUpPopup } from "@/components/game/LevelUpPopup";
 import { GameProvider } from "@/game/GameContext";
 import { colors } from "@/theme/tokens";
 import {
@@ -49,6 +50,7 @@ export default function RootLayout() {
             animation: "fade",
           }}
         />
+        <LevelUpPopup />
       </Shell>
     </GameProvider>
   );

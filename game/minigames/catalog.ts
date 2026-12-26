@@ -1,9 +1,9 @@
 // The mini games and all their balancing numbers.
-export type GameId = "catch" | "stack" | "merge" | "trail" | "memory";
+export type GameId = "catch" | "stack" | "merge" | "trail" | "memory" | "fruit";
 export type Level = 0 | 1 | 2;
 export const LEVEL_NAMES = ["Easy", "Normal", "Hard"] as const;
-export const COINS_PER_STAR = [6, 9, 13]; // by level
-export const PARTICIPATION_COINS = 2;
+export const COINS_PER_STAR = [18, 30, 45]; // by level: what 3 stars add
+export const PARTICIPATION_COINS = 5;
 
 export interface GameInfo {
   id: GameId;
@@ -16,6 +16,20 @@ export interface GameInfo {
 }
 
 export const GAMES: GameInfo[] = [
+  {
+    id: "fruit",
+    name: "Kitty Jar",
+    icon: "fa:paw@rose",
+    blurb: "Drop kitty balls and merge twins into bigger ones.",
+    howTo:
+      "Slide to aim and lift your finger to drop. Two of the same cat merge into a bigger one. Don't let the jar fill past the dotted line.",
+    unit: "points",
+    goals: [
+      [600, 1300, 2400],
+      [500, 1100, 2000],
+      [350, 800, 1400],
+    ],
+  },
   {
     id: "catch",
     name: "Snack Rush",

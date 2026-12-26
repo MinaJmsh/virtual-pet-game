@@ -1,3 +1,4 @@
+import { LevelBadge } from "@/components/game/LevelBadge";
 import { HomeTutorial } from "@/components/cozy/Tutorial";
 import { playSfx } from "@/audio/sound";
 import { SettingsButton } from "@/components/cozy/SettingsButton";
@@ -43,7 +44,7 @@ import { useRouter } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
-import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
+import { COIN_ICON } from "@/data/currencyIcons";
 
 const HIT_PAD = 24; // forgiving drop area around the cat
 const CAT_W = 230; // on-screen width of the cat picture (try 200 for smaller, 260 for bigger)
@@ -232,12 +233,12 @@ export default function HomeScreen() {
       style={styles.screen}
     >
       <GinghamHeader>
+        <LevelBadge />
         <CurrencyPill
           icon={COIN_ICON}
           value={state.coins}
           onPress={() => router.push("/shop")}
         />
-        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
         <View style={styles.settings}>
           <SettingsButton />
         </View>

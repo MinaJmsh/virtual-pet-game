@@ -46,6 +46,7 @@ function sanitize(raw: unknown): GameState {
       typeof saved.coins === "number" && saved.coins >= 0
         ? saved.coins
         : base.coins,
+    xp: typeof saved.xp === "number" && saved.xp >= 0 ? saved.xp : 0,
     cat: { ...base.cat, ...saved.cat, needs },
     ingredients: { ...base.ingredients, ...saved.ingredients },
     meals: { ...saved.meals },

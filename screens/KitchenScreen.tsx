@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { colors, spacing } from "@/theme/tokens";
 import React, { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { COIN_ICON, FISH_ICON } from "@/data/currencyIcons";
+import { COIN_ICON } from "@/data/currencyIcons";
 
 // Change these to any FontAwesome 6 icon name you like.
 const STATION_ICONS: Record<Station, FaIconName> = {
@@ -40,7 +40,6 @@ export default function KitchenScreen() {
     <View style={styles.screen}>
       <GinghamHeader withTab>
         <BackButton />
-        <CurrencyPill icon={FISH_ICON} value={state.ingredients.fish ?? 0} />
         <CurrencyPill icon={COIN_ICON} value={state.coins} />
       </GinghamHeader>
       <FolderTabRow

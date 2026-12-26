@@ -3,7 +3,7 @@ import { usePathname } from "expo-router";
 import { useEffect } from "react";
 import { initSound, setTrack } from "./sound";
 
-const GAME_ROUTES = ["/catch", "/fishing", "/memory", "/merge", "/stack", "/trail"];
+const GAME_ROUTES = ["/catch", "/fishing", "/fruit", "/memory", "/merge", "/stack", "/trail"];
 
 /** Picks the background music: mini games, sleeping cat, or everything else. */
 export function MusicDirector() {

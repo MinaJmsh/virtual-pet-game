@@ -21,6 +21,7 @@ export interface GameState {
   saveVersion: number;
   lastUpdated: number;
   coins: number;
+  xp: number;
   cat: CatState;
   ingredients: Record<string, number>;
   meals: Record<string, number>; // cooked dishes on the kitchen shelf, by recipe id

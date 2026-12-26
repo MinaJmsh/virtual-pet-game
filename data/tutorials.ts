@@ -12,7 +12,7 @@ export const TUTORIALS = {
     { title: "Welcome home!", text: "This is Mochi, your new kitten. Let's learn how to take care of each other." },
     { icon: "fa:heart@accentRed", title: "Keep Mochi happy", text: "The four bars show hunger, energy, hygiene and happiness. They drop slowly over time." },
     { icon: "fa:hand-pointer", title: "Say hello", text: "Tap Mochi to pet. Use the arrows to walk between the kitchen, playroom, bathroom and bedroom." },
-    { icon: "fa:coins", title: "Coins", text: "Earn coins by playing games and caring for Mochi when a bar is getting low." },
+    { icon: "fa:coins", title: "Coins and levels", text: "Play games and care for Mochi to earn coins and XP. New levels unlock more in the shop." },
     { icon: "fa:bag-shopping", title: "Make it yours", text: "Spend coins in the shop on food, furniture and new fur colours. Have fun!" },
   ],
   kitchen: [
@@ -32,6 +32,10 @@ export const TUTORIALS = {
   decorate: [
     { icon: "fa:couch", title: "Decorate", text: "Tap furniture you own to place it, then drag it wherever you like." },
     { icon: "fa:bag-shopping", title: "Want more?", text: "New furniture is waiting in the shop." },
+  ],
+  fruit: [
+    { icon: "fa:hand-pointer", title: "Aim and drop", text: "Slide to aim, then lift your finger to drop the ball." },
+    { icon: "fa:paw@accentRed", title: "Merge twins", text: "Two balls with the same cat become a bigger one. Keep the jar below the dotted line." },
   ],
   catch: [
     { icon: "fa:hand-pointer", title: "Slide to move", text: "Slide your finger to move Mochi under the falling snacks." },
