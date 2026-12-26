@@ -1,3 +1,4 @@
+import { emptyDaily } from "./daily";
 import { STARTING_INGREDIENTS } from "@/data/recipes";
 import { SAVE_VERSION, START_COINS, START_NEED } from "./config";
 import { GameState } from "./types";
@@ -8,6 +9,7 @@ export function createInitialState(now: number = Date.now()): GameState {
     lastUpdated: now,
     coins: START_COINS,
     xp: 0,
+    daily: emptyDaily(),
     cat: {
       name: "Mochi",
       lifeStage: "kitten",

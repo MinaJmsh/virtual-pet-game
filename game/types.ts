@@ -17,7 +17,16 @@ export interface CatState {
   growthProgress: number;
 }
 
+export interface Daily {
+  giftDay: string; // date of the last gift
+  streak: number;
+  day: string; // the date the wish progress belongs to
+  progress: Record<string, number>;
+  claimed: string[];
+}
+
 export interface GameState {
+  daily: Daily;
   saveVersion: number;
   lastUpdated: number;
   coins: number;

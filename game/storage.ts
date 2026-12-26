@@ -1,3 +1,4 @@
+import { emptyDaily } from "./daily";
 import { ROOM_ORDER } from "@/data/rooms";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SAVE_KEY, SAVE_VERSION } from "./config";
@@ -47,6 +48,7 @@ function sanitize(raw: unknown): GameState {
         ? saved.coins
         : base.coins,
     xp: typeof saved.xp === "number" && saved.xp >= 0 ? saved.xp : 0,
+    daily: { ...emptyDaily(), ...saved.daily },
     cat: { ...base.cat, ...saved.cat, needs },
     ingredients: { ...base.ingredients, ...saved.ingredients },
     meals: { ...saved.meals },

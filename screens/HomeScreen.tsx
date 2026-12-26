@@ -1,30 +1,32 @@
-import { LevelBadge } from "@/components/game/LevelBadge";
-import { HomeTutorial } from "@/components/cozy/Tutorial";
 import { playSfx } from "@/audio/sound";
-import { SettingsButton } from "@/components/cozy/SettingsButton";
 import { ArrowButton } from "@/components/cozy/ArrowButton";
 import { CozyText } from "@/components/cozy/CozyText";
 import { CurrencyPill } from "@/components/cozy/CurrencyPill";
 import { TAB_ROW_HEIGHT } from "@/components/cozy/FolderTabRow";
 import { GinghamHeader } from "@/components/cozy/GinghamHeader";
 import { IconSource, Illustration } from "@/components/cozy/Illustration";
+import { SettingsButton } from "@/components/cozy/SettingsButton";
 import { SHELF_HEIGHT } from "@/components/cozy/ShelfBar";
 import { SketchBorder, SketchLine } from "@/components/cozy/SketchBorder";
 import { Toast } from "@/components/cozy/Toast";
+import { HomeTutorial } from "@/components/cozy/Tutorial";
 import { ActionBar } from "@/components/game/ActionBar";
+import { AppearanceSheet } from "@/components/game/AppearanceSheet";
 import { BathShelf } from "@/components/game/BathShelf";
 import { BubbleCloud } from "@/components/game/BubbleCloud";
 import { CatDisplay, CatReaction } from "@/components/game/CatDisplay";
+import { DailyButton } from "@/components/game/DailyButton";
 import { DecorateSheet } from "@/components/game/DecorateSheet";
-import { AppearanceSheet } from "@/components/game/AppearanceSheet";
 import { FurnitureLayer } from "@/components/game/FurnitureLayer";
 import { GamesShelf } from "@/components/game/GamesShelf";
+import { LevelBadge } from "@/components/game/LevelBadge";
 import { MealShelf } from "@/components/game/MealShelf";
 import { NeedsPanel } from "@/components/game/NeedsPanel";
 import { RoomBackground } from "@/components/game/RoomBackground";
 import { SleepShelf } from "@/components/game/SleepShelf";
 import { BATH_STEPS } from "@/data/bathSteps";
 import { CAT_CANVAS, CAT_GROUND_Y } from "@/data/catSprites";
+import { COIN_ICON } from "@/data/currencyIcons";
 import { FURNITURE_BY_ID } from "@/data/furniture";
 import { ShopItem } from "@/data/items";
 import { RECIPES } from "@/data/recipes";
@@ -44,7 +46,6 @@ import { useRouter } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
-import { COIN_ICON } from "@/data/currencyIcons";
 
 const HIT_PAD = 24; // forgiving drop area around the cat
 const CAT_W = 230; // on-screen width of the cat picture (try 200 for smaller, 260 for bigger)
@@ -240,6 +241,7 @@ export default function HomeScreen() {
           onPress={() => router.push("/shop")}
         />
         <View style={styles.settings}>
+          <DailyButton tip={mode === "decorate" ? "decorate" : room} />
           <SettingsButton />
         </View>
       </GinghamHeader>
@@ -433,7 +435,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bgApp },
   room: { flex: 1, overflow: "hidden" },
-  settings: { marginLeft: "auto" },
+  settings: { marginLeft: "auto", flexDirection: "row", gap: spacing.md },
   roomName: {
     alignSelf: "center",
     marginTop: spacing.md,

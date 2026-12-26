@@ -1,3 +1,4 @@
+import { Reminders } from "@/components/game/Reminders";
 import { MusicDirector } from "@/audio/MusicDirector";
 import { LevelUpPopup } from "@/components/game/LevelUpPopup";
 import { GameProvider } from "@/game/GameContext";
@@ -42,6 +43,7 @@ export default function RootLayout() {
     <GameProvider>
       <StatusBar style="dark" />
       <MusicDirector />
+      <Reminders />
       <Shell>
         <Stack
           screenOptions={{

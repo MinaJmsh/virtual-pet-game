@@ -1,3 +1,4 @@
+import { remindersSupported, setReminders, useRemindersOn } from "@/game/reminders";
 import { playSfx, updateSoundSettings, useSoundSettings } from "@/audio/sound";
 import { colors, radii, spacing } from "@/theme/tokens";
 import { FontAwesome6 } from "@expo/vector-icons";
@@ -119,6 +120,7 @@ function SoundRow({ label, icon, on, volume, onToggle, onVolume, onVolumeDone }:
 export function SettingsButton() {
   const [open, setOpen] = useState(false);
   const s = useSoundSettings();
+  const reminders = useRemindersOn();
 
   return (
     <>
@@ -126,14 +128,14 @@ export function SettingsButton() {
         onPress={() => setOpen(true)}
         style={styles.button}
         accessibilityRole="button"
-        accessibilityLabel="Sound settings"
+        accessibilityLabel="Settings"
       >
         <FontAwesome6 name="gear" size={17} color={colors.outline} />
         <SketchBorder radius={radii.small} />
       </PressableScale>
       <Modal visible={open} transparent statusBarTranslucent animationType="none" onRequestClose={() => setOpen(false)}>
         <PopupCard>
-          <CozyText variant="title">Sound settings</CozyText>
+          <CozyText variant="title">Settings</CozyText>
           <SoundRow
             label="Music"
             icon="music"
@@ -154,6 +156,22 @@ export function SettingsButton() {
             onVolume={(v) => updateSoundSettings({ sfxVolume: v })}
             onVolumeDone={() => playSfx("pop")}
           />
+          {remindersSupported ? (
+            <View style={[styles.rowTop, styles.row]}>
+              <FontAwesome6 name="bell" size={16} color={colors.outline} />
+              <CozyText variant="title" style={styles.label}>Reminders</CozyText>
+              <PressableScale
+                onPress={() => setReminders(!reminders)}
+                style={[styles.toggle, reminders && styles.toggleOn]}
+                accessibilityRole="switch"
+                accessibilityLabel="Reminders"
+                accessibilityState={{ checked: reminders }}
+              >
+                <CozyText variant="titleSmall">{reminders ? "On" : "Off"}</CozyText>
+                <SketchBorder radius={radii.pill} />
+              </PressableScale>
+            </View>
+          ) : null}
           <ActionButton icon="fa:check" label="Done" onPress={() => setOpen(false)} />
         </PopupCard>
       </Modal>

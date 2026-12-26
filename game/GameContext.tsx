@@ -1,3 +1,4 @@
+import { claimGift, claimWish, trackWish, WishEvent } from "./daily";
 import { playSfx, SfxName } from "@/audio/sound";
 import React, {
   createContext,
@@ -29,6 +30,8 @@ interface GameApi {
   togglePlace: (itemId: string, room: RoomId) => ActionResult;
   claimReward: (coins: number, fish?: number) => ActionResult;
   selectRoom: (room: RoomId) => void;
+  claimGift: () => ActionResult;
+  claimWish: (id: WishEvent) => ActionResult;
   placeFurniture: (
     itemId: string,
     room: RoomId,
@@ -76,11 +79,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     (
       fn: (s: GameState, now: number) => ActionResult,
       sound?: SfxName,
+      wish?: WishEvent, // counts towards a daily wish when the action works
     ): ActionResult => {
       const now = Date.now();
       const base = applyElapsed(ref.current as GameState, now);
       const result = fn(base, now);
-      commit(result.state);
+      commit(result.ok && wish ? trackWish(result.state, wish, now) : result.state);
       if (result.ok) {
         if (sound) playSfx(sound);
       } else if (result.message) playSfx("error");
@@ -93,16 +97,20 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!state) return null;
     return {
       state,
-      cook: (id) => run((s) => actions.cook(s, id), "cook"),
-      feedMeal: (id) => run((s) => actions.feedMeal(s, id), "eat"),
-      bathe: () => run((s) => actions.bathe(s), "sparkle"),
+      cook: (id) => run((s) => actions.cook(s, id), "cook", "cook"),
+      feedMeal: (id) => run((s) => actions.feedMeal(s, id), "eat", "feed"),
+      bathe: () => run((s) => actions.bathe(s), "sparkle", "bath"),
       pet: () => {
-        const r = run((s, now) => actions.pet(s, now), "purr");
+        const r = run((s, now) => actions.pet(s, now), "purr", "pet");
         if (r.ok) playSfx("meow");
         return r;
       },
       toggleSleep: () => {
-        const r = run((s, now) => actions.toggleSleep(s, now));
+        const r = run((s, now) => {
+          const res = actions.toggleSleep(s, now);
+          const tucked = res.ok && res.state.cat.sleepingUntil !== null;
+          return tucked ? { ...res, state: trackWish(res.state, "sleep", now) } : res;
+        });
         if (r.ok) playSfx(r.state.cat.sleepingUntil === null ? "wake" : "sleep");
         return r;
       },
@@ -116,7 +124,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       removeFurniture: (id, room) =>
         run((s) => actions.removeFurniture(s, id, room), "pop"),
       claimReward: (coins, fish) =>
-        run((s) => actions.claimReward(s, coins, fish)),
+        run((s) => actions.claimReward(s, coins, fish), undefined, coins > 0 ? "play" : undefined),
+      claimGift: () => run((s, now) => claimGift(s, now), "coin"),
+      claimWish: (id) => run((s, now) => claimWish(s, id, now), "coin"),
       selectRoom: (room) => {
         playSfx("whoosh");
         commit({
